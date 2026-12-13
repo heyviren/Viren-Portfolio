@@ -55,16 +55,15 @@ const statement =
   'I’m Viren Patel, a frontend developer from Navsari, India. I help brands and individuals turn ideas into fast, responsive and memorable web experiences — where clean code meets thoughtful design, and every scroll feels intentional.'
 
 /* ---------- helpers ---------- */
+// Letters are split for animation but stay real text in the DOM,
+// so search engines and screen readers read each heading once.
 const Chars = ({ text, className = '' }) => (
   <span className={`split ${className}`}>
-    <span className="sr-only">{text}</span>
-    <span aria-hidden="true">
-      {[...text].map((c, i) => (
-        <span className="char" key={i}>
-          {c === ' ' ? '\u00A0' : c}
-        </span>
-      ))}
-    </span>
+    {[...text].map((c, i) => (
+      <span className="char" key={i}>
+        {c === ' ' ? ' ' : c}
+      </span>
+    ))}
   </span>
 )
 
