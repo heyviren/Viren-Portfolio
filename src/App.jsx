@@ -52,16 +52,19 @@ const journey = [
 ]
 
 const statement =
-  'I help brands and individuals turn ideas into fast, responsive and memorable web experiences — where clean code meets thoughtful design, and every scroll feels intentional.'
+  'I’m Viren Patel, a frontend developer from Navsari, India. I help brands and individuals turn ideas into fast, responsive and memorable web experiences — where clean code meets thoughtful design, and every scroll feels intentional.'
 
 /* ---------- helpers ---------- */
 const Chars = ({ text, className = '' }) => (
-  <span className={`split ${className}`} aria-label={text}>
-    {[...text].map((c, i) => (
-      <span className="char" aria-hidden="true" key={i}>
-        {c === ' ' ? ' ' : c}
-      </span>
-    ))}
+  <span className={`split ${className}`}>
+    <span className="sr-only">{text}</span>
+    <span aria-hidden="true">
+      {[...text].map((c, i) => (
+        <span className="char" key={i}>
+          {c === ' ' ? '\u00A0' : c}
+        </span>
+      ))}
+    </span>
   </span>
 )
 
@@ -75,7 +78,11 @@ const Words = ({ text }) => (
   </>
 )
 
-const Arrow = () => <span className="arrow">↗</span>
+const Arrow = () => (
+  <span className="arrow" aria-hidden="true">
+    ↗
+  </span>
+)
 
 /* ---------- app ---------- */
 export default function App() {
@@ -223,7 +230,7 @@ export default function App() {
       /* ---------- statement word reveal ---------- */
       gsap.fromTo(
         '.statement .word',
-        { opacity: 0.12, y: 10 },
+        { opacity: 0.2, y: 10 },
         {
           opacity: 1,
           y: 0,
@@ -496,7 +503,7 @@ export default function App() {
         <a href="#top" className="brand">
           <b>VP</b> <span>Viren Patel</span>
         </a>
-        <nav>
+        <nav aria-label="Main">
           <a href="#about">About</a>
           <a href="#work">Work</a>
           <a href="#services">Services</a>
@@ -673,7 +680,7 @@ export default function App() {
                       <li key={s}>{s}</li>
                     ))}
                   </ul>
-                  <a href="#contact" className="link">
+                  <a href="#contact" className="link" aria-label={`View project: ${p.name}`}>
                     View project <Arrow />
                   </a>
                 </div>
@@ -790,13 +797,13 @@ export default function App() {
           </div>
           <div className="contact-links reveal">
             <a href="mailto:hello@patelviren.com">hello@patelviren.com</a>
-            <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer">
+            <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">
               LinkedIn <Arrow />
             </a>
-            <a href="https://github.com/heyviren" target="_blank" rel="noreferrer">
+            <a href="https://github.com/heyviren" target="_blank" rel="me noopener noreferrer">
               GitHub <Arrow />
             </a>
-            <a href="https://www.instagram.com/" target="_blank" rel="noreferrer">
+            <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">
               Instagram <Arrow />
             </a>
           </div>
@@ -809,7 +816,7 @@ export default function App() {
           <span>© {new Date().getFullYear()} Viren Patel</span>
           <a href="#top">Back to top ↑</a>
         </div>
-        <div className="footer-name" aria-label="Viren Patel">
+        <div className="footer-name">
           <Chars text="VIREN PATEL" />
         </div>
       </footer>
