@@ -1,9 +1,19 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 
 gsap.registerPlugin(ScrollTrigger)
+// Phones resize the viewport when the address bar hides; don't recalculate every time.
+ScrollTrigger.config({ ignoreMobileResize: true })
+
+const menuLinks = [
+  { href: '#about', label: 'About' },
+  { href: '#work', label: 'Work' },
+  { href: '#services', label: 'Services' },
+  { href: '#journey', label: 'Journey' },
+  { href: '#contact', label: 'Contact' },
+]
 
 /* ---------- data ---------- */
 const projects = [
@@ -87,6 +97,24 @@ const Arrow = () => (
 export default function App() {
   const root = useRef(null)
   const [loaded, setLoaded] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  /* mobile menu: lock scroll + Escape to close */
+  const menuWasOpen = useRef(false)
+  useEffect(() => {
+    const lenis = window.__lenis
+    if (menuOpen) {
+      lenis?.stop()
+      document.documentElement.classList.add('menu-open')
+    } else if (menuWasOpen.current) {
+      lenis?.start()
+      document.documentElement.classList.remove('menu-open')
+    }
+    menuWasOpen.current = menuOpen
+    const onKey = (e) => e.key === 'Escape' && setMenuOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen])
 
   useLayoutEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -111,7 +139,10 @@ export default function App() {
       const el = id === '#' ? null : document.querySelector(id)
       if (!el) return
       e.preventDefault()
-      if (lenis) lenis.scrollTo(el, { duration: 1.6 })
+      if (lenis) {
+        lenis.start()
+        lenis.scrollTo(el, { duration: 1.6, force: true })
+      }
       else el.scrollIntoView()
     }
     document.addEventListener('click', anchorClick)
@@ -183,7 +214,14 @@ export default function App() {
 
       /* ---------- hero: zoom-out + split ---------- */
       const heroTl = gsap.timeline({
-        scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=120%', scrub: true, pin: true },
+        scrollTrigger: {
+          trigger: '.hero',
+          start: 'top top',
+          end: () => (innerWidth < 900 ? '+=55%' : '+=120%'),
+          scrub: true,
+          pin: true,
+          invalidateOnRefresh: true,
+        },
       })
       heroTl
         .to('.hero-line-1', { xPercent: -18, ease: 'none' }, 0)
@@ -331,8 +369,8 @@ export default function App() {
         gsap.fromTo(
           t,
           {
-            x: () => gsap.utils.random(-480, 480),
-            y: () => gsap.utils.random(-320, 380),
+            x: () => (innerWidth < 900 ? gsap.utils.random(-140, 140) : gsap.utils.random(-480, 480)),
+            y: () => (innerWidth < 900 ? gsap.utils.random(-160, 200) : gsap.utils.random(-320, 380)),
             rotate: () => gsap.utils.random(-70, 70),
             scale: 0.5,
             opacity: 0,
@@ -508,15 +546,51 @@ export default function App() {
           <b>VP</b> <span>Viren Patel</span>
         </a>
         <nav aria-label="Main">
-          <a href="#about">About</a>
-          <a href="#work">Work</a>
-          <a href="#services">Services</a>
-          <a href="#journey">Journey</a>
+          {menuLinks.slice(0, 4).map((l) => (
+            <a key={l.href} href={l.href}>
+              {l.label}
+            </a>
+          ))}
         </nav>
         <a href="#contact" className="pill magnetic">
           Let’s talk <Arrow />
         </a>
+        <button
+          type="button"
+          className={`burger ${menuOpen ? 'open' : ''}`}
+          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
+          onClick={() => setMenuOpen((o) => !o)}
+        >
+          <span />
+          <span />
+        </button>
       </header>
+
+      {/* mobile menu */}
+      <div id="mobile-menu" className={`menu ${menuOpen ? 'open' : ''}`} aria-hidden={!menuOpen}>
+        <nav aria-label="Mobile">
+          {menuLinks.map((l, i) => (
+            <a
+              key={l.href}
+              href={l.href}
+              tabIndex={menuOpen ? 0 : -1}
+              style={{ transitionDelay: menuOpen ? `${0.15 + i * 0.06}s` : '0s' }}
+              onClick={() => setMenuOpen(false)}
+            >
+              <small>0{i + 1}</small>
+              {l.label}
+            </a>
+          ))}
+        </nav>
+        <div className="menu-foot">
+          <a href="mailto:hello@patelviren.com" tabIndex={menuOpen ? 0 : -1}>
+            hello@patelviren.com
+          </a>
+          <span>Navsari, India</span>
+        </div>
+      </div>
 
       <main>
         {/* hero */}
