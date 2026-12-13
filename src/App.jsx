@@ -1,0 +1,818 @@
+import { useLayoutEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import Lenis from 'lenis'
+
+gsap.registerPlugin(ScrollTrigger)
+
+/* ---------- data ---------- */
+const projects = [
+  {
+    no: '01',
+    kind: 'Private productivity',
+    name: 'OneVault',
+    text: 'A personal digital vault for passwords, notes, expenses and reminders.',
+    stack: ['React', 'Supabase', 'Tailwind'],
+    tags: ['Secure', 'Private'],
+    theme: 'vault',
+  },
+  {
+    no: '02',
+    kind: 'E-commerce experience',
+    name: 'Chocoza',
+    text: 'A modern digital storefront built around a real chocolate brand.',
+    stack: ['Next.js', 'Sanity', 'Vercel'],
+    tags: ['Handmade', 'Premium'],
+    theme: 'choco',
+  },
+]
+
+const services = [
+  { no: '01', title: 'Websites', text: 'Modern, responsive experiences built around the brand.', bits: ['Landing pages', 'Portfolios', 'Brand sites'] },
+  { no: '02', title: 'Web Apps', text: 'Functional products with authentication, databases and polished UX.', bits: ['Dashboards', 'Auth & data', 'SaaS tools'] },
+  { no: '03', title: 'E-commerce', text: 'Fast storefronts and product experiences designed to convert.', bits: ['Storefronts', 'CMS', 'Checkout flows'] },
+]
+
+const stack = [
+  { icon: '⚛', name: 'React' },
+  { icon: 'N', name: 'Next.js' },
+  { icon: 'TS', name: 'TypeScript' },
+  { icon: 'JS', name: 'JavaScript' },
+  { icon: '≋', name: 'Tailwind' },
+  { icon: 'ϟ', name: 'Supabase' },
+  { icon: '⌘', name: 'GitHub' },
+  { icon: '▲', name: 'Vercel' },
+]
+
+const journey = [
+  { year: '2019', title: '12th Commerce', sub: 'Vidyakunj School' },
+  { year: '2021', title: 'Full Stack Web Development Course', sub: 'Where code started' },
+  { year: '2021 — 2025', title: 'Projects & Freelance Work', sub: 'Real clients, real products' },
+  { year: '2026', title: 'Frontend Developer', sub: 'Building bigger things' },
+]
+
+const statement =
+  'I help brands and individuals turn ideas into fast, responsive and memorable web experiences — where clean code meets thoughtful design, and every scroll feels intentional.'
+
+/* ---------- helpers ---------- */
+const Chars = ({ text, className = '' }) => (
+  <span className={`split ${className}`} aria-label={text}>
+    {[...text].map((c, i) => (
+      <span className="char" aria-hidden="true" key={i}>
+        {c === ' ' ? ' ' : c}
+      </span>
+    ))}
+  </span>
+)
+
+const Words = ({ text }) => (
+  <>
+    {text.split(' ').map((w, i) => (
+      <span className="word" key={i}>
+        {w}{' '}
+      </span>
+    ))}
+  </>
+)
+
+const Arrow = () => <span className="arrow">↗</span>
+
+/* ---------- app ---------- */
+export default function App() {
+  const root = useRef(null)
+  const [loaded, setLoaded] = useState(false)
+
+  useLayoutEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    document.documentElement.classList.toggle('reduce', reduce)
+
+    /* smooth scroll */
+    let lenis
+    const raf = (t) => lenis?.raf(t * 1000)
+    if (!reduce) {
+      lenis = new Lenis({ lerp: 0.09, smoothWheel: true })
+      lenis.on('scroll', ScrollTrigger.update)
+      gsap.ticker.add(raf)
+      gsap.ticker.lagSmoothing(0)
+      lenis.stop()
+      window.__lenis = lenis
+    }
+
+    const anchorClick = (e) => {
+      const a = e.target.closest('a[href^="#"]')
+      if (!a) return
+      const id = a.getAttribute('href')
+      const el = id === '#' ? null : document.querySelector(id)
+      if (!el) return
+      e.preventDefault()
+      if (lenis) lenis.scrollTo(el, { duration: 1.6 })
+      else el.scrollIntoView()
+    }
+    document.addEventListener('click', anchorClick)
+
+    const ctx = gsap.context(() => {
+      /* ---------- preloader ---------- */
+      const counter = { v: 0 }
+      const intro = gsap.timeline({
+        onComplete: () => {
+          lenis?.start()
+          setLoaded(true)
+        },
+      })
+      if (reduce) {
+        gsap.set('.loader', { display: 'none' })
+        setLoaded(true)
+      } else {
+        intro
+          .to(counter, {
+            v: 100,
+            duration: 1.2,
+            ease: 'power2.inOut',
+            onUpdate: () => {
+              const el = document.querySelector('.loader-count')
+              if (el) el.textContent = String(Math.round(counter.v)).padStart(3, '0')
+            },
+          })
+          .to('.loader-bar i', { scaleX: 1, duration: 1.2, ease: 'power2.inOut' }, 0)
+          .to('.loader-inner', { yPercent: -120, opacity: 0, duration: 0.5, ease: 'power3.in' })
+          .to('.loader-panel', { yPercent: -100, duration: 0.9, stagger: 0.07, ease: 'expo.inOut' }, '-=0.15')
+          .set('.loader', { display: 'none' })
+          .from('.hero-title .char', { yPercent: 115, rotate: 8, duration: 1.1, stagger: 0.018, ease: 'expo.out' }, '-=0.55')
+          .from('.hero-fade', { y: 30, opacity: 0, duration: 1, stagger: 0.08, ease: 'power3.out' }, '-=0.9')
+          .from('.orb', { scale: 0.4, opacity: 0, rotate: -90, duration: 1.6, ease: 'expo.out' }, '-=1.3')
+          .from('.nav', { yPercent: -120, duration: 1, ease: 'expo.out' }, '-=1.4')
+      }
+
+      if (reduce) return
+
+      /* ---------- progress + nav ---------- */
+      gsap.to('.progress', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } })
+      let navHidden = false
+      ScrollTrigger.create({
+        start: 120,
+        end: 'max',
+        onUpdate: (self) => {
+          const hide = self.direction === 1
+          if (hide === navHidden) return
+          navHidden = hide
+          gsap.to('.nav', { yPercent: hide ? -110 : 0, duration: 0.6, ease: 'power3.out', overwrite: 'auto' })
+        },
+        onLeaveBack: () => {
+          navHidden = false
+          gsap.to('.nav', { yPercent: 0, duration: 0.6, ease: 'power3.out', overwrite: 'auto' })
+        },
+      })
+
+      /* ---------- section themes (nav color) ---------- */
+      gsap.utils.toArray('[data-theme]').forEach((s) => {
+        ScrollTrigger.create({
+          trigger: s,
+          start: 'top 40px',
+          end: 'bottom 40px',
+          onToggle: (self) => self.isActive && document.body.setAttribute('data-nav', s.dataset.theme),
+        })
+      })
+
+      /* ---------- hero: zoom-out + split ---------- */
+      const heroTl = gsap.timeline({
+        scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=120%', scrub: true, pin: true },
+      })
+      heroTl
+        .to('.hero-line-1', { xPercent: -18, ease: 'none' }, 0)
+        .to('.hero-line-2', { xPercent: 14, ease: 'none' }, 0)
+        .to('.hero-line-3', { xPercent: -10, ease: 'none' }, 0)
+        .to('.hero-title', { opacity: 0, filter: 'blur(12px)', ease: 'power1.in' }, 0)
+        .to('.hero-sub', { y: -80, opacity: 0, ease: 'none' }, 0)
+        .to('.orb', { scale: 3.2, rotate: 140, opacity: 0, ease: 'power1.in' }, 0)
+        .to('.orbit', { scale: 2.2, opacity: 0, stagger: 0.04, ease: 'none' }, 0)
+        .to('.hero-grid', { yPercent: 30, ease: 'none' }, 0)
+        .to('.hero-inner', { scale: 0.86, borderRadius: 48, ease: 'none' }, 0.2)
+        .to('.hero-meta', { opacity: 0, ease: 'none' }, 0)
+
+      /* mouse parallax on orb */
+      const qx = gsap.quickTo('.orb-wrap', 'x', { duration: 1, ease: 'power3' })
+      const qy = gsap.quickTo('.orb-wrap', 'y', { duration: 1, ease: 'power3' })
+      const onMove = (e) => {
+        qx((e.clientX / innerWidth - 0.5) * 40)
+        qy((e.clientY / innerHeight - 0.5) * 40)
+      }
+      window.addEventListener('mousemove', onMove)
+
+      /* ---------- marquee with velocity skew ---------- */
+      gsap.utils.toArray('.marquee-row').forEach((row, i) => {
+        gsap.fromTo(
+          row,
+          { xPercent: i % 2 ? -40 : 0 },
+          {
+            xPercent: i % 2 ? 0 : -40,
+            ease: 'none',
+            scrollTrigger: { trigger: '.marquee', start: 'top bottom', end: 'bottom top', scrub: 0.6 },
+          },
+        )
+      })
+      const skew = gsap.quickTo('.marquee-row', 'skewX', { duration: 0.5, ease: 'power3' })
+      ScrollTrigger.create({
+        trigger: '.marquee',
+        start: 'top bottom',
+        end: 'bottom top',
+        onUpdate: (self) => skew(gsap.utils.clamp(-14, 14, self.getVelocity() / -250)),
+        onLeave: () => skew(0),
+        onLeaveBack: () => skew(0),
+      })
+
+      /* ---------- statement word reveal ---------- */
+      gsap.fromTo(
+        '.statement .word',
+        { opacity: 0.12, y: 10 },
+        {
+          opacity: 1,
+          y: 0,
+          stagger: 0.05,
+          ease: 'none',
+          scrollTrigger: { trigger: '.statement', start: 'top 75%', end: 'bottom 45%', scrub: true },
+        },
+      )
+      gsap.from('.statement-label', {
+        x: -40,
+        opacity: 0,
+        scrollTrigger: { trigger: '.statement', start: 'top 80%', toggleActions: 'play none none reverse' },
+      })
+
+      /* ---------- horizontal work ---------- */
+      const mm = gsap.matchMedia()
+      mm.add('(min-width: 900px)', () => {
+        const track = document.querySelector('.work-track')
+        const dist = () => track.scrollWidth - innerWidth
+        const h = gsap.to(track, {
+          x: () => -dist(),
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.work',
+            start: 'top top',
+            end: () => '+=' + dist(),
+            scrub: 1,
+            pin: true,
+            invalidateOnRefresh: true,
+          },
+        })
+        gsap.utils.toArray('.project').forEach((p) => {
+          gsap.fromTo(
+            p.querySelector('.project-visual'),
+            { clipPath: 'inset(18% 22% 18% 22% round 28px)' },
+            {
+              clipPath: 'inset(0% 0% 0% 0% round 28px)',
+              ease: 'none',
+              scrollTrigger: { trigger: p, containerAnimation: h, start: 'left 95%', end: 'left 35%', scrub: true },
+            },
+          )
+          gsap.fromTo(
+            p.querySelector('.mock'),
+            { xPercent: 18, rotate: 6 },
+            {
+              xPercent: -12,
+              rotate: -3,
+              ease: 'none',
+              scrollTrigger: { trigger: p, containerAnimation: h, start: 'left right', end: 'right left', scrub: true },
+            },
+          )
+          gsap.from(p.querySelectorAll('.project-info > *'), {
+            y: 50,
+            opacity: 0,
+            stagger: 0.06,
+            ease: 'power3.out',
+            scrollTrigger: { trigger: p, containerAnimation: h, start: 'left 60%', toggleActions: 'play none none reverse' },
+          })
+        })
+        gsap.to('.work-count i', {
+          scaleX: 1,
+          ease: 'none',
+          scrollTrigger: { trigger: '.work', start: 'top top', end: () => '+=' + dist(), scrub: true },
+        })
+      })
+      mm.add('(max-width: 899px)', () => {
+        gsap.utils.toArray('.project').forEach((p) => {
+          gsap.from(p, { y: 80, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: p, start: 'top 85%' } })
+        })
+      })
+
+      /* ---------- stacking service cards ---------- */
+      const cards = gsap.utils.toArray('.service')
+      cards.forEach((card, i) => {
+        if (i === cards.length - 1) return
+        gsap.to(card.querySelector('.service-card'), {
+          scale: 0.88,
+          rotateX: 8,
+          filter: 'brightness(0.45)',
+          ease: 'none',
+          scrollTrigger: { trigger: cards[i + 1], start: 'top bottom', end: 'top 12%', scrub: true },
+        })
+      })
+      gsap.from('.services-head .char', {
+        yPercent: 110,
+        stagger: 0.02,
+        duration: 0.9,
+        ease: 'expo.out',
+        scrollTrigger: { trigger: '.services-head', start: 'top 80%', toggleActions: 'play none none reverse' },
+      })
+
+      /* ---------- tech stack: scatter -> assemble ---------- */
+      gsap.utils.toArray('.tile').forEach((t, i) => {
+        gsap.fromTo(
+          t,
+          {
+            x: () => gsap.utils.random(-480, 480),
+            y: () => gsap.utils.random(-320, 380),
+            rotate: () => gsap.utils.random(-70, 70),
+            scale: 0.5,
+            opacity: 0,
+          },
+          {
+            x: 0,
+            y: 0,
+            rotate: 0,
+            scale: 1,
+            opacity: 1,
+            ease: 'power2.out',
+            scrollTrigger: { trigger: '.stack', start: 'top 85%', end: 'center 55%', scrub: 1 + (i % 3) * 0.3 },
+          },
+        )
+      })
+      gsap.fromTo(
+        '.stack-big',
+        { xPercent: 20 },
+        { xPercent: -30, ease: 'none', scrollTrigger: { trigger: '.stack', start: 'top bottom', end: 'bottom top', scrub: true } },
+      )
+
+      /* ---------- journey ---------- */
+      gsap.fromTo(
+        '.journey-line i',
+        { scaleY: 0 },
+        { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.journey-list', start: 'top 70%', end: 'bottom 60%', scrub: true } },
+      )
+      gsap.utils.toArray('.milestone').forEach((m) => {
+        gsap.from(m.querySelectorAll('.ms-year, .ms-body'), {
+          x: (i) => (i ? 60 : -60),
+          opacity: 0,
+          duration: 1,
+          ease: 'expo.out',
+          scrollTrigger: { trigger: m, start: 'top 78%', toggleActions: 'play none none reverse' },
+        })
+        ScrollTrigger.create({
+          trigger: m,
+          start: 'top 62%',
+          end: 'bottom 62%',
+          toggleClass: 'active',
+        })
+      })
+
+      /* ---------- contact: text fill + magnetic ---------- */
+      gsap.fromTo(
+        '.contact-title .fill',
+        { backgroundSize: '0% 100%' },
+        {
+          backgroundSize: '100% 100%',
+          ease: 'none',
+          stagger: 0.3,
+          scrollTrigger: { trigger: '.contact', start: 'top 70%', end: 'center 50%', scrub: true },
+        },
+      )
+      gsap.from('.contact-circle', {
+        scale: 0,
+        rotate: -180,
+        ease: 'none',
+        scrollTrigger: { trigger: '.contact', start: 'top 80%', end: 'center 55%', scrub: true },
+      })
+
+      /* ---------- footer curtain + giant name ---------- */
+      gsap.from('.footer-name .char', {
+        yPercent: 100,
+        stagger: 0.03,
+        ease: 'none',
+        scrollTrigger: { trigger: '.footer', start: 'top 95%', end: 'bottom bottom', scrub: true },
+      })
+
+      /* ---------- generic reveals ---------- */
+      gsap.utils.toArray('.reveal').forEach((el) => {
+        gsap.from(el, {
+          y: 60,
+          opacity: 0,
+          duration: 1.1,
+          ease: 'expo.out',
+          scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none reverse' },
+        })
+      })
+
+      return () => window.removeEventListener('mousemove', onMove)
+    }, root)
+
+    /* ---------- cursor + magnetic ---------- */
+    const fine = window.matchMedia('(pointer: fine)').matches
+    let cleanupCursor = () => {}
+    if (fine && !reduce) {
+      const dot = document.querySelector('.cursor-dot')
+      const ring = document.querySelector('.cursor-ring')
+      const dx = gsap.quickTo(dot, 'x', { duration: 0.1 })
+      const dy = gsap.quickTo(dot, 'y', { duration: 0.1 })
+      const rx = gsap.quickTo(ring, 'x', { duration: 0.45, ease: 'power3' })
+      const ry = gsap.quickTo(ring, 'y', { duration: 0.45, ease: 'power3' })
+      const move = (e) => {
+        dx(e.clientX)
+        dy(e.clientY)
+        rx(e.clientX)
+        ry(e.clientY)
+        const hover = e.target.closest('a, button, [data-cursor]')
+        document.body.classList.toggle('cursor-hover', !!hover)
+        const label = hover?.dataset.cursor || ''
+        ring.querySelector('span').textContent = label
+        document.body.classList.toggle('cursor-label', !!label)
+      }
+      window.addEventListener('mousemove', move)
+
+      const mags = document.querySelectorAll('.magnetic')
+      const handlers = [...mags].map((m) => {
+        const mx = gsap.quickTo(m, 'x', { duration: 0.6, ease: 'elastic.out(1, 0.4)' })
+        const my = gsap.quickTo(m, 'y', { duration: 0.6, ease: 'elastic.out(1, 0.4)' })
+        const mv = (e) => {
+          const r = m.getBoundingClientRect()
+          mx((e.clientX - r.left - r.width / 2) * 0.35)
+          my((e.clientY - r.top - r.height / 2) * 0.35)
+        }
+        const out = () => {
+          mx(0)
+          my(0)
+        }
+        m.addEventListener('mousemove', mv)
+        m.addEventListener('mouseleave', out)
+        return () => {
+          m.removeEventListener('mousemove', mv)
+          m.removeEventListener('mouseleave', out)
+        }
+      })
+      cleanupCursor = () => {
+        window.removeEventListener('mousemove', move)
+        handlers.forEach((h) => h())
+      }
+    }
+
+    document.fonts?.ready.then(() => ScrollTrigger.refresh())
+
+    return () => {
+      ctx.revert()
+      cleanupCursor()
+      document.removeEventListener('click', anchorClick)
+      gsap.ticker.remove(raf)
+      lenis?.destroy()
+    }
+  }, [])
+
+  return (
+    <div ref={root} className={loaded ? 'is-loaded' : ''}>
+      {/* loader */}
+      <div className="loader" aria-hidden="true">
+        <div className="loader-panel" />
+        <div className="loader-panel" />
+        <div className="loader-panel" />
+        <div className="loader-inner">
+          <div className="loader-top">
+            <span>VP</span>
+            <span>Ideas into interfaces</span>
+          </div>
+          <div className="loader-count">000</div>
+          <div className="loader-bar">
+            <i />
+          </div>
+        </div>
+      </div>
+
+      <div className="cursor-ring" aria-hidden="true">
+        <span />
+      </div>
+      <div className="cursor-dot" aria-hidden="true" />
+      <div className="progress" aria-hidden="true" />
+      <div className="grain" aria-hidden="true" />
+
+      {/* nav */}
+      <header className="nav">
+        <a href="#top" className="brand">
+          <b>VP</b> <span>Viren Patel</span>
+        </a>
+        <nav>
+          <a href="#about">About</a>
+          <a href="#work">Work</a>
+          <a href="#services">Services</a>
+          <a href="#journey">Journey</a>
+        </nav>
+        <a href="#contact" className="pill magnetic">
+          Let’s talk <Arrow />
+        </a>
+      </header>
+
+      <main>
+        {/* hero */}
+        <section className="hero" id="top" data-theme="dark">
+          <div className="hero-inner">
+            <div className="hero-grid" />
+            <div className="orb-wrap">
+              <div className="orbit o1" />
+              <div className="orbit o2" />
+              <div className="orbit o3" />
+              <div className="orb">
+                <span>VP</span>
+                <small>Ideas into interfaces</small>
+              </div>
+            </div>
+
+            <div className="hero-content">
+              <p className="eyebrow hero-fade">Frontend focused developer</p>
+              <h1 className="hero-title">
+                <span className="line hero-line-1">
+                  <Chars text="I build digital" />
+                </span>
+                <span className="line hero-line-2">
+                  <Chars text="experiences that" />
+                </span>
+                <span className="line hero-line-3">
+                  <Chars text="move people." className="serif" />
+                </span>
+              </h1>
+              <div className="hero-sub">
+                <p className="hero-fade">Websites, web apps and digital products crafted with clean code and great design.</p>
+                <div className="hero-ctas hero-fade">
+                  <a href="#work" className="btn magnetic" data-cursor="Go">
+                    View my work <Arrow />
+                  </a>
+                  <a href="#contact" className="link">
+                    Get in touch
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div className="hero-meta hero-fade">
+              <span>21° 10′ N · 72° 49′ E</span>
+              <span>Navsari, India</span>
+              <span className="scroll-hint">
+                Scroll <i />
+              </span>
+            </div>
+          </div>
+        </section>
+
+        {/* marquee */}
+        <section className="marquee" aria-hidden="true" data-theme="dark">
+          <div className="marquee-row">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <span key={i}>
+                Design <em>✦</em> Develop <em>✦</em> Deliver <em>✦</em>{' '}
+              </span>
+            ))}
+          </div>
+          <div className="marquee-row outline">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <span key={i}>
+                React <em>✦</em> Next.js <em>✦</em> Motion <em>✦</em>{' '}
+              </span>
+            ))}
+          </div>
+        </section>
+
+        {/* statement */}
+        <section className="statement" id="about" data-theme="dark">
+          <p className="statement-label eyebrow">( About — since 2021 )</p>
+          <p className="statement-text">
+            <Words text={statement} />
+          </p>
+        </section>
+
+        {/* work */}
+        <section className="work" id="work" data-theme="light">
+          <div className="work-track">
+            <div className="work-intro">
+              <p className="eyebrow">Selected work</p>
+              <h2>
+                Real projects.
+                <br />
+                <span className="serif">Real impact.</span>
+              </h2>
+              <p>A selection of products and websites I’ve built, each solving a real problem with code and thoughtful design.</p>
+              <div className="work-count">
+                <span>01 — 02</span>
+                <i />
+              </div>
+            </div>
+
+            {projects.map((p) => (
+              <article className={`project ${p.theme}`} key={p.name}>
+                <div className="project-visual" data-cursor="View">
+                  <div className="project-bg-name">{p.name}</div>
+                  <div className="mock">
+                    {p.theme === 'vault' ? (
+                      <div className="mock-screen vault-ui">
+                        <div className="vu-side">
+                          <b>OneVault</b>
+                          <i>Passwords</i>
+                          <i>Notes</i>
+                          <i>Expenses</i>
+                          <i>Reminders</i>
+                        </div>
+                        <div className="vu-main">
+                          <div className="vu-card big">
+                            <small>Monthly spend</small>
+                            <strong>₹ 24,580</strong>
+                            <div className="bars">
+                              {[40, 65, 30, 80, 55, 90, 45].map((h, i) => (
+                                <span key={i} style={{ height: h + '%' }} />
+                              ))}
+                            </div>
+                          </div>
+                          <div className="vu-row">
+                            <div className="vu-card">🔒 18 logins</div>
+                            <div className="vu-card">📝 42 notes</div>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="mock-screen choco-ui">
+                        <div className="cu-nav">
+                          <b>Chocoza</b>
+                          <span>Shop · Story · Gifts</span>
+                        </div>
+                        <div className="cu-hero">
+                          <div>
+                            <small>Handmade in small batches</small>
+                            <strong>
+                              Dark, rich,
+                              <br />
+                              <em>unforgettable.</em>
+                            </strong>
+                            <span className="cu-btn">Shop now</span>
+                          </div>
+                          <div className="cu-bar">
+                            {Array.from({ length: 8 }).map((_, i) => (
+                              <span key={i} />
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  {p.tags.map((t, i) => (
+                    <span className={`chip chip-${i}`} key={t}>
+                      {t}
+                    </span>
+                  ))}
+                </div>
+                <div className="project-info">
+                  <p className="eyebrow">
+                    {p.no} / 02 · {p.kind}
+                  </p>
+                  <h3>{p.name}</h3>
+                  <p>{p.text}</p>
+                  <ul>
+                    {p.stack.map((s) => (
+                      <li key={s}>{s}</li>
+                    ))}
+                  </ul>
+                  <a href="#contact" className="link">
+                    View project <Arrow />
+                  </a>
+                </div>
+              </article>
+            ))}
+
+            <div className="work-outro">
+              <p className="eyebrow">Next up</p>
+              <h3>
+                Your project
+                <br />
+                <span className="serif">could be here.</span>
+              </h3>
+              <a href="#contact" className="btn dark magnetic" data-cursor="Hi!">
+                Start a project <Arrow />
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {/* services */}
+        <section className="services" id="services" data-theme="dark">
+          <div className="services-head">
+            <p className="eyebrow">What I do</p>
+            <h2>
+              <Chars text="From idea" />
+              <br />
+              <Chars text="to product." className="serif" />
+            </h2>
+          </div>
+          {services.map((s) => (
+            <div className="service" key={s.no}>
+              <div className="service-card">
+                <span className="service-no">{s.no}</span>
+                <div>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </div>
+                <ul>
+                  {s.bits.map((b) => (
+                    <li key={b}>{b}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          ))}
+        </section>
+
+        {/* stack */}
+        <section className="stack" id="stack" data-theme="light">
+          <div className="stack-big" aria-hidden="true">
+            Tools I love
+          </div>
+          <div className="stack-head reveal">
+            <p className="eyebrow">Tech stack</p>
+            <h2>
+              Tools I love <span className="serif">to work with.</span>
+            </h2>
+          </div>
+          <div className="tiles">
+            {stack.map((t) => (
+              <div className="tile" key={t.name} data-cursor={t.name}>
+                <span>{t.icon}</span>
+                <small>{t.name}</small>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* journey */}
+        <section className="journey" id="journey" data-theme="dark">
+          <div className="journey-head reveal">
+            <p className="eyebrow">My journey</p>
+            <h2>
+              A journey of <span className="serif">continuous growth.</span>
+            </h2>
+            <p>From commerce to code, every step has shaped the way I think, build and solve problems.</p>
+          </div>
+          <div className="journey-list">
+            <div className="journey-line">
+              <i />
+            </div>
+            {journey.map((j) => (
+              <div className="milestone" key={j.year}>
+                <div className="ms-year">{j.year}</div>
+                <span className="ms-dot" />
+                <div className="ms-body">
+                  <h3>{j.title}</h3>
+                  <p>{j.sub}</p>
+                </div>
+              </div>
+            ))}
+            <p className="journey-more reveal">
+              The journey continues… <Arrow />
+            </p>
+          </div>
+        </section>
+
+        {/* contact */}
+        <section className="contact" id="contact" data-theme="dark">
+          <p className="eyebrow reveal">Let’s connect</p>
+          <h2 className="contact-title">
+            <span className="fill">Have an idea?</span>
+            <br />
+            <span className="fill serif">Let’s build it.</span>
+          </h2>
+          <div className="contact-row">
+            <p className="reveal">I’m open to discussing new projects, creative ideas and opportunities to build something meaningful.</p>
+            <a href="mailto:hello@patelviren.com" className="contact-circle magnetic" data-cursor="Email">
+              <span>
+                Start a<br />conversation <Arrow />
+              </span>
+            </a>
+          </div>
+          <div className="contact-links reveal">
+            <a href="mailto:hello@patelviren.com">hello@patelviren.com</a>
+            <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer">
+              LinkedIn <Arrow />
+            </a>
+            <a href="https://github.com/heyviren" target="_blank" rel="noreferrer">
+              GitHub <Arrow />
+            </a>
+            <a href="https://www.instagram.com/" target="_blank" rel="noreferrer">
+              Instagram <Arrow />
+            </a>
+          </div>
+        </section>
+      </main>
+
+      <footer className="footer" data-theme="dark">
+        <div className="footer-top">
+          <span>Build · Learn · Grow · Repeat ∞</span>
+          <span>© {new Date().getFullYear()} Viren Patel</span>
+          <a href="#top">Back to top ↑</a>
+        </div>
+        <div className="footer-name" aria-label="Viren Patel">
+          <Chars text="VIREN PATEL" />
+        </div>
+      </footer>
+    </div>
+  )
+}
