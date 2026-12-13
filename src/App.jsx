@@ -887,7 +887,7 @@ export default function App() {
           </div>
           <div className="contact-links reveal">
             <a href="mailto:hello@patelviren.com">hello@patelviren.com</a>
-            <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">
+            <a href="https://www.linkedin.com/in/virenpatel1906/" target="_blank" rel="me noopener noreferrer">
               LinkedIn <Arrow />
             </a>
             <a href="https://github.com/heyviren" target="_blank" rel="me noopener noreferrer">
