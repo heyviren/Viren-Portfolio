@@ -893,7 +893,7 @@ export default function App() {
             <a href="https://github.com/heyviren" target="_blank" rel="me noopener noreferrer">
               GitHub <Arrow />
             </a>
-            <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">
+            <a href="https://www.instagram.com/_m_viren_/" target="_blank" rel="me noopener noreferrer">
               Instagram <Arrow />
             </a>
           </div>
