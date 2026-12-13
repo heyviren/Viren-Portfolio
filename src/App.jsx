@@ -145,7 +145,9 @@ export default function App() {
           .set('.loader', { display: 'none' })
           .from('.hero-title .char', { yPercent: 115, rotate: 8, duration: 1.1, stagger: 0.018, ease: 'expo.out' }, '-=0.55')
           .from('.hero-fade', { y: 30, opacity: 0, duration: 1, stagger: 0.08, ease: 'power3.out' }, '-=0.9')
-          .from('.orb', { scale: 0.4, opacity: 0, rotate: -90, duration: 1.6, ease: 'expo.out' }, '-=1.3')
+          .from('.hero-photo', { yPercent: 18, opacity: 0, duration: 1.6, ease: 'expo.out' }, '-=1.4')
+          .from('.halo', { scale: 0.3, opacity: 0, duration: 1.8, ease: 'expo.out' }, '<')
+          .from('.photo-tag', { scale: 0.6, opacity: 0, y: 20, stagger: 0.12, duration: 0.9, ease: 'back.out(2)' }, '-=0.9')
           .from('.nav', { yPercent: -120, duration: 1, ease: 'expo.out' }, '-=1.4')
       }
 
@@ -189,7 +191,10 @@ export default function App() {
         .to('.hero-line-3', { xPercent: -10, ease: 'none' }, 0)
         .to('.hero-title', { opacity: 0, filter: 'blur(12px)', ease: 'power1.in' }, 0)
         .to('.hero-sub', { y: -80, opacity: 0, ease: 'none' }, 0)
-        .to('.orb', { scale: 3.2, rotate: 140, opacity: 0, ease: 'power1.in' }, 0)
+        .to('.hero-photo', { yPercent: 14, scale: 1.06, filter: 'grayscale(0.7) brightness(0.55)', ease: 'none' }, 0)
+        .to('.halo', { scale: 1.9, opacity: 0, ease: 'none' }, 0)
+        .to('.tag-1', { x: -120, y: -80, opacity: 0, ease: 'none' }, 0)
+        .to('.tag-2', { x: 120, y: 60, opacity: 0, ease: 'none' }, 0)
         .to('.orbit', { scale: 2.2, opacity: 0, stagger: 0.04, ease: 'none' }, 0)
         .to('.hero-grid', { yPercent: 30, ease: 'none' }, 0)
         .to('.hero-inner', { scale: 0.86, borderRadius: 48, ease: 'none' }, 0.2)
@@ -199,8 +204,8 @@ export default function App() {
       const qx = gsap.quickTo('.orb-wrap', 'x', { duration: 1, ease: 'power3' })
       const qy = gsap.quickTo('.orb-wrap', 'y', { duration: 1, ease: 'power3' })
       const onMove = (e) => {
-        qx((e.clientX / innerWidth - 0.5) * 40)
-        qy((e.clientY / innerHeight - 0.5) * 40)
+        qx((e.clientX / innerWidth - 0.5) * 24)
+        qy((e.clientY / innerHeight - 0.5) * 16)
       }
       window.addEventListener('mousemove', onMove)
 
@@ -522,10 +527,22 @@ export default function App() {
               <div className="orbit o1" />
               <div className="orbit o2" />
               <div className="orbit o3" />
-              <div className="orb">
-                <span>VP</span>
-                <small>Ideas into interfaces</small>
-              </div>
+              <div className="halo" />
+              <img
+                className="hero-photo"
+                src="/images/viren-patel-1000.webp"
+                srcSet="/images/viren-patel-640.webp 640w, /images/viren-patel-1000.webp 1000w"
+                sizes="(max-width: 899px) 90vw, 46vw"
+                width="1000"
+                height="1082"
+                alt="Viren Patel, frontend developer from Navsari, India"
+                fetchPriority="high"
+                decoding="async"
+              />
+              <span className="photo-tag tag-1">
+                <i /> Available for projects
+              </span>
+              <span className="photo-tag tag-2">React · Next.js</span>
             </div>
 
             <div className="hero-content">
