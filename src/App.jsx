@@ -61,7 +61,7 @@ const Chars = ({ text, className = '' }) => (
   <span className={`split ${className}`}>
     {[...text].map((c, i) => (
       <span className="char" key={i}>
-        {c === ' ' ? ' ' : c}
+        {c === ' ' ? '\u00A0' : c}
       </span>
     ))}
   </span>
