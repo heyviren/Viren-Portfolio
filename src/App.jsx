@@ -55,7 +55,6 @@ const stack = [
 ]
 
 const journey = [
-  { year: '2019', title: '12th Commerce', sub: 'Vidyakunj School' },
   { year: '2021', title: 'Full Stack Web Development Course', sub: 'Where code started' },
   { year: '2021 — 2025', title: 'Projects & Freelance Work', sub: 'Real clients, real products' },
   { year: '2026', title: 'Frontend Developer', sub: 'Building bigger things' },
@@ -675,7 +674,7 @@ export default function App() {
 
         {/* statement */}
         <section className="statement" id="about" data-theme="dark">
-          <p className="statement-label eyebrow">( About — since 2021 )</p>
+          <p className="statement-label eyebrow">( About — 5+ years )</p>
           <p className="statement-text">
             <Words text={statement} />
           </p>
@@ -770,8 +769,8 @@ export default function App() {
                       <li key={s}>{s}</li>
                     ))}
                   </ul>
-                  <a href="#contact" className="link" aria-label={`View project: ${p.name}`}>
-                    View project <Arrow />
+                  <a href="#contact" className="link" aria-label={`Discuss a project like ${p.name}`}>
+                    Discuss a similar project <Arrow />
                   </a>
                 </div>
               </article>
@@ -847,7 +846,7 @@ export default function App() {
             <h2>
               A journey of <span className="serif">continuous growth.</span>
             </h2>
-            <p>From commerce to code, every step has shaped the way I think, build and solve problems.</p>
+            <p>From my first line of code to real client work, every step has shaped the way I think, build and solve problems.</p>
           </div>
           <div className="journey-list">
             <div className="journey-line">
