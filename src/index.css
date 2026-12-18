@@ -398,6 +398,9 @@ body[data-nav='light'] .nav {
   font-size: 16px;
   padding: 8px 0;
 }
+.menu-foot .copy-btn {
+  color: var(--cream);
+}
 html.menu-open .nav {
   color: var(--cream) !important;
 }
@@ -1234,13 +1237,46 @@ html.menu-open {
   border-top: 1px solid var(--line);
   font-size: 14px;
 }
-.contact-links a:first-child {
+.contact-links .contact-email {
   margin-right: auto;
   font-size: 18px;
 }
 .contact-links a {
   display: inline-flex;
   gap: 6px;
+}
+
+/* email + copy button */
+.email-copy {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.copy-btn {
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-color: rgba(255, 255, 255, 0.25);
+  border-radius: 99px;
+  padding: 6px 14px;
+  min-height: 32px;
+  cursor: pointer;
+  transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+.copy-btn:hover {
+  background: var(--cream);
+  color: var(--ink);
+  border-color: var(--cream);
+}
+.copy-btn.copied {
+  background: var(--gold);
+  color: var(--ink);
+  border-color: var(--gold);
 }
 
 /* ---------- footer ---------- */
@@ -1405,8 +1441,23 @@ html.menu-open {
     border-bottom: 1px solid var(--line);
     font-size: 16px;
   }
-  .contact-links a:first-child {
+  .contact-links .contact-email {
+    display: flex;
+    margin-right: 0;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
     font-size: 18px;
+  }
+  .contact-links .contact-email a {
+    padding: 4px 0;
+    border-bottom: 0;
+    font-size: inherit;
+  }
+  .copy-btn {
+    min-height: 40px;
+    padding: 8px 16px;
   }
   .footer {
     padding-bottom: env(safe-area-inset-bottom);

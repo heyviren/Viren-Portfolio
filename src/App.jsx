@@ -15,6 +15,65 @@ const menuLinks = [
   { href: '#contact', label: 'Contact' },
 ]
 
+const EMAIL = 'hello@patelviren.com'
+
+// Clipboard API needs a secure context; fall back to a hidden textarea.
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    const ta = document.createElement('textarea')
+    ta.value = text
+    ta.setAttribute('readonly', '')
+    ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none'
+    document.body.appendChild(ta)
+    ta.select()
+    let ok = false
+    try {
+      ok = document.execCommand('copy')
+    } catch {
+      ok = false
+    }
+    ta.remove()
+    return ok
+  }
+}
+
+/* Email link plus a Copy button, for visitors without a mail app. */
+function EmailCopy({ className = '', tabIndex }) {
+  const [state, setState] = useState('idle') // idle | copied | failed
+  const timer = useRef()
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const onCopy = async () => {
+    const ok = await copyText(EMAIL)
+    setState(ok ? 'copied' : 'failed')
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setState('idle'), 2200)
+  }
+  const label = state === 'copied' ? 'Copied ✓' : state === 'failed' ? 'Press Ctrl+C' : 'Copy'
+  return (
+    <div className={`email-copy ${className}`}>
+      <a href={`mailto:${EMAIL}`} tabIndex={tabIndex}>
+        {EMAIL}
+      </a>
+      <button
+        type="button"
+        className={`copy-btn ${state}`}
+        onClick={onCopy}
+        tabIndex={tabIndex}
+        aria-label={`Copy email address ${EMAIL}`}
+        data-cursor="Copy"
+      >
+        {label}
+      </button>
+      <span className="sr-only" role="status" aria-live="polite">
+        {state === 'copied' ? 'Email address copied to clipboard' : state === 'failed' ? 'Could not copy. Select the address and copy it manually.' : ''}
+      </span>
+    </div>
+  )
+}
+
 /* ---------- data ---------- */
 const projects = [
   {
@@ -584,9 +643,7 @@ export default function App() {
           ))}
         </nav>
         <div className="menu-foot">
-          <a href="mailto:hello@patelviren.com" tabIndex={menuOpen ? 0 : -1}>
-            hello@patelviren.com
-          </a>
+          <EmailCopy tabIndex={menuOpen ? 0 : -1} />
           <span>Navsari, India</span>
         </div>
       </div>
@@ -878,14 +935,14 @@ export default function App() {
           </h2>
           <div className="contact-row">
             <p className="reveal">I’m open to discussing new projects, creative ideas and opportunities to build something meaningful.</p>
-            <a href="mailto:hello@patelviren.com" className="contact-circle magnetic" data-cursor="Email">
+            <a href={`mailto:${EMAIL}`} className="contact-circle magnetic" data-cursor="Email">
               <span>
                 Start a<br />conversation <Arrow />
               </span>
             </a>
           </div>
           <div className="contact-links reveal">
-            <a href="mailto:hello@patelviren.com">hello@patelviren.com</a>
+            <EmailCopy className="contact-email" />
             <a href="https://www.linkedin.com/in/virenpatel1906/" target="_blank" rel="me noopener noreferrer">
               LinkedIn <Arrow />
             </a>
