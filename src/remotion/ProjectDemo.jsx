@@ -2,9 +2,9 @@
    It plays only while it is on screen, and holds a still frame for "reduce motion". */
 import { useEffect, useRef } from 'react'
 import { Player } from '@remotion/player'
-import { ChocozaDemo, DEMO, OneVaultDemo } from './compositions.jsx'
+import { ChocozaDemo, DEMO, OneVaultDemo, RudraDemo, SoftboxDemo } from './compositions.jsx'
 
-const demos = { vault: OneVaultDemo, choco: ChocozaDemo }
+const demos = { vault: OneVaultDemo, choco: ChocozaDemo, softbox: SoftboxDemo, rudra: RudraDemo }
 
 export default function ProjectDemo({ theme, reduce = false }) {
   const wrap = useRef(null)

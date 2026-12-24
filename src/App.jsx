@@ -15,6 +15,7 @@ ScrollTrigger.config({ ignoreMobileResize: true })
 const menuLinks = [
   { href: '#about', label: 'About' },
   { href: '#work', label: 'Work' },
+  { href: '#othermatter', label: 'Othermatter' },
   { href: '#services', label: 'Services' },
   { href: '#journey', label: 'Journey' },
   { href: '#contact', label: 'Contact' },
@@ -80,9 +81,33 @@ function EmailCopy({ className = '', tabIndex }) {
 }
 
 /* ---------- data ---------- */
+const OTHERMATTER = { name: 'Othermatter', url: 'https://www.instagram.com/_othermatter_/', handle: '@_othermatter_' }
+
 const projects = [
   {
     no: '01',
+    kind: 'Fashion e-commerce',
+    name: 'Softbox',
+    text: 'An online store for Softbox, a clothing label, designed and built at Othermatter.',
+    stack: [],
+    tags: ['Fashion', 'Othermatter'],
+    theme: 'softbox',
+    url: 'https://softbox-clothing.vercel.app/',
+    studio: true,
+  },
+  {
+    no: '02',
+    kind: 'Manufacturer & exporter',
+    name: 'Rudra Diamond Tools',
+    text: 'The website of Rudra, a Navsari maker of diamond tools since 1995, showing 12 product lines to buyers worldwide.',
+    stack: [],
+    tags: ['Since 1995', 'Othermatter'],
+    theme: 'rudra',
+    url: 'https://rudradiamondtools.com/',
+    studio: true,
+  },
+  {
+    no: '03',
     kind: 'Private productivity',
     name: 'OneVault',
     text: 'A personal digital vault for passwords, notes, expenses and reminders.',
@@ -91,7 +116,7 @@ const projects = [
     theme: 'vault',
   },
   {
-    no: '02',
+    no: '04',
     kind: 'E-commerce experience',
     name: 'Chocoza',
     text: 'A modern digital storefront built around a real chocolate brand.',
@@ -404,6 +429,29 @@ export default function App() {
         scrollTrigger: { trigger: '.reel', start: 'top 75%', toggleActions: 'play none none reverse' },
       })
 
+      /* ---------- othermatter: letters flip up in 3D ---------- */
+      gsap.fromTo(
+        '.om-char',
+        { rotationX: -95, yPercent: 40, opacity: 0, transformPerspective: 900, transformOrigin: '50% 100% -40px' },
+        {
+          rotationX: 0,
+          yPercent: 0,
+          opacity: 1,
+          stagger: 0.04,
+          ease: 'none',
+          scrollTrigger: { trigger: '.om', start: 'top 80%', end: 'top 15%', scrub: true },
+        },
+      )
+      gsap.from('.om-card', {
+        y: 120,
+        rotationX: 25,
+        opacity: 0,
+        stagger: 0.12,
+        duration: 1.2,
+        ease: 'expo.out',
+        scrollTrigger: { trigger: '.om-grid', start: 'top 85%', toggleActions: 'play none none reverse' },
+      })
+
       /* ---------- statement word reveal ---------- */
       gsap.fromTo(
         '.statement .word',
@@ -705,7 +753,7 @@ export default function App() {
           <b>VP</b> <span>Viren Patel</span>
         </a>
         <nav aria-label="Main">
-          {menuLinks.slice(0, 4).map((l) => (
+          {menuLinks.slice(0, 5).map((l) => (
             <a key={l.href} href={l.href}>
               {l.label}
             </a>
@@ -868,7 +916,7 @@ export default function App() {
               </h2>
               <p>A selection of products and websites I’ve built, each solving a real problem with code and thoughtful design.</p>
               <div className="work-count">
-                <span>01 — 02</span>
+                <span>01 — {String(projects.length).padStart(2, '0')}</span>
                 <i />
               </div>
             </div>
@@ -895,18 +943,31 @@ export default function App() {
                 </div>
                 <div className="project-info">
                   <p className="eyebrow">
-                    {p.no} / 02 · {p.kind}
+                    {p.no} / {String(projects.length).padStart(2, '0')} · {p.kind}
                   </p>
                   <h3>{p.name}</h3>
                   <p>{p.text}</p>
-                  <ul>
-                    {p.stack.map((s) => (
-                      <li key={s}>{s}</li>
-                    ))}
-                  </ul>
-                  <a href="#contact" className="link" aria-label={`Discuss a project like ${p.name}`}>
-                    Discuss a similar project <Arrow />
-                  </a>
+                  {p.stack.length > 0 && (
+                    <ul>
+                      {p.stack.map((s) => (
+                        <li key={s}>{s}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {p.studio && (
+                    <p className="project-studio">
+                      By <a href="#othermatter">Othermatter</a>
+                    </p>
+                  )}
+                  {p.url ? (
+                    <a href={p.url} className="link" target="_blank" rel="noopener noreferrer" aria-label={`Visit the ${p.name} website (opens in a new tab)`}>
+                      Visit the live site <Arrow />
+                    </a>
+                  ) : (
+                    <a href="#contact" className="link" aria-label={`Discuss a project like ${p.name}`}>
+                      Discuss a similar project <Arrow />
+                    </a>
+                  )}
                 </div>
               </article>
             ))}
@@ -922,6 +983,50 @@ export default function App() {
                 Start a project <Arrow />
               </a>
             </div>
+          </div>
+        </section>
+
+        {/* othermatter */}
+        <section className="om" id="othermatter" data-theme="dark">
+          <div className="om-head">
+            <p className="eyebrow reveal">My studio · Founder &amp; lead developer</p>
+            <h2 className="om-title" aria-label="Othermatter">
+              <span className="om-word" aria-hidden="true">
+                {[...'othermatter'].map((c, i) => (
+                  <span className="om-char" key={i}>
+                    {c}
+                  </span>
+                ))}
+              </span>
+            </h2>
+            <p className="om-tag reveal">
+              Not ordinary websites,
+              <br />
+              <span className="serif">for people who aren’t ordinary.</span>
+            </p>
+          </div>
+          <div className="om-body">
+            <p className="reveal">
+              Othermatter is the studio I founded and lead as its developer. We make websites with a point of view: bold design, real motion and
+              careful code, for brands that don’t want to look like everyone else.
+            </p>
+            <a href={OTHERMATTER.url} className="link reveal" target="_blank" rel="noopener noreferrer">
+              {OTHERMATTER.handle} on Instagram <Arrow />
+            </a>
+          </div>
+          <div className="om-grid">
+            {projects
+              .filter((p) => p.studio)
+              .map((p) => (
+                <a key={p.name} href={p.url} className={`om-card ${p.theme}`} target="_blank" rel="noopener noreferrer" data-tilt="8" data-cursor="Visit">
+                  <span className="om-card-kind">{p.kind}</span>
+                  <span className="om-card-name">{p.name}</span>
+                  <span className="om-card-url">
+                    {p.url.replace(/^https?:\/\//, '').replace(/\/$/, '')} <Arrow />
+                  </span>
+                  <span className="glare" aria-hidden="true" />
+                </a>
+              ))}
           </div>
         </section>
 
