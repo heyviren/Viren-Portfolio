@@ -1022,9 +1022,9 @@ export default function App() {
               </span>
             </h2>
             <p className="om-tag reveal">
-              Not ordinary websites,
+              Building beyond ordinary,
               <br />
-              <span className="serif">for people who aren’t ordinary.</span>
+              <span className="serif">for those beyond ordinary.</span>
             </p>
           </div>
           <div className="om-body">
