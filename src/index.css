@@ -737,6 +737,13 @@ html.menu-open {
   box-shadow: 0 50px 100px rgba(0, 0, 0, 0.55);
   background: #0b0f15;
 }
+.demo-shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  object-position: top;
+}
 .choco .demo-player {
   background: #f6ede2;
 }

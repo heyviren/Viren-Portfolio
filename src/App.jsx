@@ -926,7 +926,10 @@ export default function App() {
                 <div className="project-visual" data-cursor="View">
                   <div className="project-bg-name">{p.name}</div>
                   <div className="mock" data-tilt="9">
-                    {client.ready ? (
+                    {p.shot ? (
+                      // a real screenshot of the live site
+                      <img className="demo-player demo-shot" src={p.shot} alt={`The ${p.name} website`} width="1280" height="800" loading="lazy" decoding="async" />
+                    ) : client.ready ? (
                       <Suspense fallback={<div className="demo-player" />}>
                         <ProjectDemo theme={p.theme} reduce={client.reduce} />
                       </Suspense>
