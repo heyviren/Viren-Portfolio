@@ -458,6 +458,7 @@ html.menu-open {
 }
 .orb-wrap {
   position: absolute;
+  z-index: 2;
   right: 3vw;
   bottom: 0;
   height: 92%;
@@ -466,45 +467,16 @@ html.menu-open {
   display: grid;
   place-items: end center;
 }
-.orbit {
+/* 3D scene behind the photo */
+.hero-3d {
   position: absolute;
-  left: 50%;
-  top: 34%;
-  width: 118%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 50%;
-  animation: spin 40s linear infinite;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
 }
-.orbit::after {
-  content: '';
+.hero-3d-canvas {
   position: absolute;
-  top: 50%;
-  left: -4px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 0 0 20px var(--gold);
-}
-.o1 {
-  transform: rotateX(70deg);
-}
-.o2 {
-  width: 92%;
-  animation-duration: 26s;
-  animation-direction: reverse;
-}
-.o3 {
-  width: 140%;
-  animation-duration: 60s;
-  border-style: dashed;
-}
-@keyframes spin {
-  to {
-    rotate: 360deg;
-  }
+  inset: 0;
 }
 .halo {
   position: absolute;
@@ -751,147 +723,40 @@ html.menu-open {
   white-space: nowrap;
 }
 .mock {
+  position: relative;
   width: 78%;
   will-change: transform;
+  transform-style: preserve-3d;
 }
-.mock-screen {
+/* live Remotion demo */
+.demo-player {
   aspect-ratio: 16 / 10;
   border-radius: 14px;
+  overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 50px 100px rgba(0, 0, 0, 0.55);
-  overflow: hidden;
-  font-size: 11px;
-}
-.vault-ui {
-  display: grid;
-  grid-template-columns: 26% 1fr;
   background: #0b0f15;
-  color: #cfd5dd;
 }
-.vu-side {
-  border-right: 1px solid rgba(255, 255, 255, 0.07);
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.vu-side b {
-  font-family: var(--display);
-  font-weight: 400;
-  font-size: 15px;
-  margin-bottom: 8px;
-}
-.vu-side i {
-  font-style: normal;
-  opacity: 0.6;
-}
-.vu-side i:first-of-type {
-  opacity: 1;
-  color: var(--gold);
-}
-.vu-main {
-  padding: 18px;
-  display: grid;
-  gap: 12px;
-  grid-template-rows: 1fr auto;
-}
-.vu-card {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 10px;
-  padding: 12px;
-}
-.vu-card.big {
-  display: flex;
-  flex-direction: column;
-}
-.vu-card strong {
-  font-family: var(--display);
-  font-weight: 400;
-  font-size: 26px;
-  color: #fff;
-}
-.bars {
-  flex: 1;
-  display: flex;
-  align-items: flex-end;
-  gap: 6%;
-  margin-top: 10px;
-  min-height: 50px;
-}
-.bars span {
-  flex: 1;
-  border-radius: 4px 4px 0 0;
-  background: linear-gradient(to top, rgba(201, 167, 124, 0.25), var(--gold));
-}
-.vu-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-.choco-ui {
+.choco .demo-player {
   background: #f6ede2;
-  color: #3a2014;
-  display: flex;
-  flex-direction: column;
 }
-.cu-nav {
-  display: flex;
-  justify-content: space-between;
-  padding: 14px 20px;
-  border-bottom: 1px solid rgba(58, 32, 20, 0.1);
+
+/* moving light on 3D-tilted cards */
+.glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(60% 60% at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.16), transparent 60%);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transition: opacity 0.4s;
 }
-.cu-nav b {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 18px;
+.mock .glare {
+  border-radius: 14px;
 }
-.cu-hero {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  align-items: center;
-  padding: 20px;
-  gap: 16px;
-}
-.cu-hero small {
-  opacity: 0.6;
-}
-.cu-hero strong {
-  display: block;
-  font-family: var(--display);
-  font-weight: 400;
-  font-size: clamp(16px, 2.2vw, 30px);
-  line-height: 1.05;
-  margin: 8px 0 14px;
-}
-.cu-hero em {
-  font-family: var(--serif);
-  color: #9b5b33;
-}
-.cu-btn {
-  display: inline-block;
-  background: #3a2014;
-  color: #f6ede2;
-  padding: 7px 14px;
-  border-radius: 99px;
-}
-.cu-bar {
-  aspect-ratio: 1 / 1.2;
-  border-radius: 10px;
-  background: #4a2818;
-  padding: 10%;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6%;
-  box-shadow: 0 20px 40px rgba(58, 32, 20, 0.4);
-  rotate: 8deg;
-}
-.cu-bar span {
-  border-radius: 6px;
-  background: linear-gradient(135deg, #6e3e25, #3a1d10);
-  box-shadow: inset 2px 2px 3px rgba(255, 255, 255, 0.12), inset -2px -2px 4px rgba(0, 0, 0, 0.4);
+[data-tilt]:hover .glare {
+  opacity: 1;
 }
 .chip {
   position: absolute;
@@ -944,6 +809,41 @@ html.menu-open {
 .work-outro h3 {
   font-size: clamp(44px, 5vw, 84px);
   margin: 16px 0 34px;
+}
+
+/* ---------- showreel ---------- */
+.reel {
+  padding: 16vh var(--pad) 14vh;
+  background: var(--ink);
+  perspective: 1400px;
+}
+.reel-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 7vh;
+}
+.reel-head h2 {
+  font-size: clamp(44px, 7vw, 116px);
+}
+.reel-frame {
+  position: relative;
+  max-width: 1400px;
+  margin: 0 auto;
+  border-radius: 32px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: 0 60px 140px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(201, 167, 124, 0.08);
+  background: #0d1117;
+  will-change: transform;
+}
+.reel-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
 }
 
 /* ---------- services ---------- */
@@ -1048,26 +948,6 @@ html.menu-open {
   font-size: clamp(40px, 6vw, 96px);
   margin-top: 16px;
 }
-.tiles {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
-  max-width: 1000px;
-  margin: 0 auto;
-}
-.tile {
-  aspect-ratio: 1.2;
-  border-radius: 24px;
-  background: #fff;
-  border: 1px solid rgba(6, 8, 11, 0.08);
-  box-shadow: 0 20px 40px rgba(6, 8, 11, 0.06);
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 8px;
-  transition: background 0.35s, color 0.35s, translate 0.35s;
-}
 .tile span {
   font-family: var(--display);
   font-size: clamp(30px, 4vw, 52px);
@@ -1082,7 +962,55 @@ html.menu-open {
 .tile:hover {
   background: var(--ink);
   color: var(--cream);
-  translate: 0 -6px;
+}
+
+/* tech stack as a 3D ring that spins with scroll */
+.ring-stage {
+  position: relative;
+  height: clamp(260px, 34vw, 420px);
+  perspective: 1600px;
+  display: grid;
+  place-items: center;
+}
+.ring {
+  --r: clamp(230px, 30vw, 440px);
+  position: relative;
+  width: clamp(150px, 15vw, 210px);
+  aspect-ratio: 1.15;
+  transform-style: preserve-3d;
+}
+.tile {
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  background: #fff;
+  border: 1px solid rgba(6, 8, 11, 0.08);
+  box-shadow: 0 24px 50px rgba(6, 8, 11, 0.1);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  transform: rotateY(calc(var(--i) * 360deg / var(--n))) translateZ(var(--r));
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: background 0.35s, color 0.35s;
+}
+.reduce .ring-stage {
+  height: auto;
+  perspective: none;
+}
+.reduce .ring {
+  width: min(1000px, 100%);
+  aspect-ratio: auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  transform: none !important;
+}
+.reduce .tile {
+  position: relative;
+  aspect-ratio: 1.2;
+  transform: none;
 }
 
 /* ---------- journey ---------- */
@@ -1374,6 +1302,31 @@ html.menu-open {
     font-size: 11px;
     padding: 6px 12px;
   }
+  .reel {
+    padding: 10vh var(--pad);
+  }
+  .reel-head {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 4vh;
+  }
+  .reel-frame {
+    border-radius: 18px;
+  }
+  .ring {
+    --r: 46vw;
+    width: 34vw;
+  }
+  .ring-stage {
+    height: 62vw;
+  }
+  .tile {
+    border-radius: 18px;
+  }
+  .reduce .ring {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
   .services {
     padding: 12vh var(--pad) 6vh;
   }
@@ -1400,12 +1353,6 @@ html.menu-open {
   }
   .stack-head {
     margin-bottom: 6vh;
-  }
-  .tiles {
-    gap: 12px;
-  }
-  .tile {
-    border-radius: 18px;
   }
   .journey {
     padding: 14vh var(--pad);
@@ -1540,9 +1487,6 @@ html.menu-open {
   .service-card ul {
     display: none;
   }
-  .tiles {
-    grid-template-columns: repeat(2, 1fr);
-  }
   .journey-line,
   .ms-dot {
     left: 0;
@@ -1574,7 +1518,6 @@ html.menu-open {
 
 /* ---------- reduced motion ---------- */
 .reduce .grain,
-.reduce .orbit,
 .reduce .chip,
 .reduce .photo-tag {
   animation: none;

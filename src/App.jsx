@@ -1,7 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
+import { heroProgress } from './three/progress.js'
+
+// Heavy graphics load after the page is interactive, in their own chunks.
+const HeroScene = lazy(() => import('./three/HeroScene.jsx'))
+const ProjectDemo = lazy(() => import('./remotion/ProjectDemo.jsx'))
 
 gsap.registerPlugin(ScrollTrigger)
 // Phones resize the viewport when the address bar hides; don't recalculate every time.
@@ -151,11 +156,60 @@ const Arrow = () => (
   </span>
 )
 
+/* Plays the HyperFrames showreel only while it is on screen. */
+function Showreel({ reduce }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const v = ref.current
+    if (!v || reduce) return
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) v.play().catch(() => {})
+        else v.pause()
+      },
+      { threshold: 0.25 },
+    )
+    io.observe(v)
+    return () => io.disconnect()
+  }, [reduce])
+  return (
+    <video
+      ref={ref}
+      className="reel-video"
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      controls={reduce}
+      poster="/videos/showreel-poster.jpg"
+      width="1280"
+      height="720"
+      aria-label="Showreel: Design, develop, deliver. OneVault and Chocoza projects, the tools I use, and my name, Viren Patel."
+    >
+      <source src="/videos/showreel-720.webm" type="video/webm" />
+      <source src="/videos/showreel-720.mp4" type="video/mp4" />
+    </video>
+  )
+}
+
 /* ---------- app ---------- */
 export default function App() {
   const root = useRef(null)
   const [loaded, setLoaded] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  // 3D and live demos only mount in the browser, after hydration.
+  const [client, setClient] = useState({ ready: false, reduce: false, webgl: false })
+  useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let webgl = false
+    try {
+      const c = document.createElement('canvas')
+      webgl = !!(c.getContext('webgl2') || c.getContext('webgl'))
+    } catch {
+      webgl = false
+    }
+    setClient({ ready: true, reduce, webgl })
+  }, [])
 
   /* mobile menu: lock scroll + Escape to close */
   const menuWasOpen = useRef(false)
@@ -236,6 +290,7 @@ export default function App() {
           .from('.hero-fade', { y: 30, opacity: 0, duration: 1, stagger: 0.08, ease: 'power3.out' }, '-=0.9')
           .from('.hero-photo', { yPercent: 18, opacity: 0, duration: 1.6, ease: 'expo.out' }, '-=1.4')
           .from('.halo', { scale: 0.3, opacity: 0, duration: 1.8, ease: 'expo.out' }, '<')
+          .from('.hero-3d', { opacity: 0, duration: 2, ease: 'power2.out' }, '<')
           .from('.photo-tag', { scale: 0.6, opacity: 0, y: 20, stagger: 0.12, duration: 0.9, ease: 'back.out(2)' }, '-=0.9')
           .from('.nav', { yPercent: -120, duration: 1, ease: 'expo.out' }, '-=1.4')
       }
@@ -279,6 +334,7 @@ export default function App() {
           scrub: true,
           pin: true,
           invalidateOnRefresh: true,
+          onUpdate: (self) => (heroProgress.value = self.progress),
         },
       })
       heroTl
@@ -291,7 +347,7 @@ export default function App() {
         .to('.halo', { scale: 1.9, opacity: 0, ease: 'none' }, 0)
         .to('.tag-1', { x: -120, y: -80, opacity: 0, ease: 'none' }, 0)
         .to('.tag-2', { x: 120, y: 60, opacity: 0, ease: 'none' }, 0)
-        .to('.orbit', { scale: 2.2, opacity: 0, stagger: 0.04, ease: 'none' }, 0)
+        .to('.hero-3d', { opacity: 0.25, ease: 'power1.in' }, 0.4)
         .to('.hero-grid', { yPercent: 30, ease: 'none' }, 0)
         .to('.hero-inner', { scale: 0.86, borderRadius: 48, ease: 'none' }, 0.2)
         .to('.hero-meta', { opacity: 0, ease: 'none' }, 0)
@@ -325,6 +381,27 @@ export default function App() {
         onUpdate: (self) => skew(gsap.utils.clamp(-14, 14, self.getVelocity() / -250)),
         onLeave: () => skew(0),
         onLeaveBack: () => skew(0),
+      })
+
+      /* ---------- showreel: video card tips flat in 3D ---------- */
+      gsap.fromTo(
+        '.reel-frame',
+        { rotationX: 42, scale: 0.74, yPercent: 8, transformPerspective: 1400, transformOrigin: '50% 100%' },
+        {
+          rotationX: 0,
+          scale: 1,
+          yPercent: 0,
+          ease: 'none',
+          scrollTrigger: { trigger: '.reel', start: 'top bottom', end: 'center 55%', scrub: true },
+        },
+      )
+      gsap.from('.reel-head > *', {
+        y: 60,
+        opacity: 0,
+        stagger: 0.08,
+        duration: 1,
+        ease: 'expo.out',
+        scrollTrigger: { trigger: '.reel', start: 'top 75%', toggleActions: 'play none none reverse' },
       })
 
       /* ---------- statement word reveal ---------- */
@@ -414,6 +491,13 @@ export default function App() {
           scrollTrigger: { trigger: cards[i + 1], start: 'top bottom', end: 'top 12%', scrub: true },
         })
       })
+      cards.forEach((card) => {
+        gsap.fromTo(
+          card,
+          { rotationX: -38, yPercent: 18, transformPerspective: 1400, transformOrigin: '50% 100%' },
+          { rotationX: 0, yPercent: 0, ease: 'none', scrollTrigger: { trigger: card, start: 'top bottom', end: 'top 30%', scrub: true } },
+        )
+      })
       gsap.from('.services-head .char', {
         yPercent: 110,
         stagger: 0.02,
@@ -423,26 +507,16 @@ export default function App() {
       })
 
       /* ---------- tech stack: scatter -> assemble ---------- */
-      gsap.utils.toArray('.tile').forEach((t, i) => {
-        gsap.fromTo(
-          t,
-          {
-            x: () => (innerWidth < 900 ? gsap.utils.random(-140, 140) : gsap.utils.random(-480, 480)),
-            y: () => (innerWidth < 900 ? gsap.utils.random(-160, 200) : gsap.utils.random(-320, 380)),
-            rotate: () => gsap.utils.random(-70, 70),
-            scale: 0.5,
-            opacity: 0,
-          },
-          {
-            x: 0,
-            y: 0,
-            rotate: 0,
-            scale: 1,
-            opacity: 1,
-            ease: 'power2.out',
-            scrollTrigger: { trigger: '.stack', start: 'top 85%', end: 'center 55%', scrub: 1 + (i % 3) * 0.3 },
-          },
-        )
+      gsap.fromTo(
+        '.ring',
+        { rotationY: 70, rotationX: -18 },
+        { rotationY: -290, rotationX: -8, ease: 'none', scrollTrigger: { trigger: '.stack', start: 'top bottom', end: 'bottom top', scrub: 1 } },
+      )
+      gsap.from('.ring-stage', {
+        scale: 0.6,
+        yPercent: 20,
+        ease: 'power2.out',
+        scrollTrigger: { trigger: '.stack', start: 'top 85%', end: 'top 25%', scrub: 1 },
       })
       gsap.fromTo(
         '.stack-big',
@@ -555,9 +629,36 @@ export default function App() {
           m.removeEventListener('mouseleave', out)
         }
       })
+      /* 3D tilt towards the pointer, with a moving glare */
+      const tilts = [...document.querySelectorAll('[data-tilt]')].map((el) => {
+        const strength = Number(el.dataset.tilt) || 10
+        gsap.set(el, { transformPerspective: 1000 })
+        const tx = gsap.quickTo(el, 'rotationY', { duration: 0.6, ease: 'power3' })
+        const ty = gsap.quickTo(el, 'rotationX', { duration: 0.6, ease: 'power3' })
+        const mv = (e) => {
+          const r = el.getBoundingClientRect()
+          const px = (e.clientX - r.left) / r.width
+          const py = (e.clientY - r.top) / r.height
+          tx((px - 0.5) * strength * 2)
+          ty((0.5 - py) * strength * 2)
+          el.style.setProperty('--gx', `${px * 100}%`)
+          el.style.setProperty('--gy', `${py * 100}%`)
+        }
+        const out = () => {
+          tx(0)
+          ty(0)
+        }
+        el.addEventListener('mousemove', mv)
+        el.addEventListener('mouseleave', out)
+        return () => {
+          el.removeEventListener('mousemove', mv)
+          el.removeEventListener('mouseleave', out)
+        }
+      })
       cleanupCursor = () => {
         window.removeEventListener('mousemove', move)
         handlers.forEach((h) => h())
+        tilts.forEach((h) => h())
       }
     }
 
@@ -653,10 +754,14 @@ export default function App() {
         <section className="hero" id="top" data-theme="dark">
           <div className="hero-inner">
             <div className="hero-grid" />
+            <div className="hero-3d" aria-hidden="true">
+              {client.ready && client.webgl && !client.reduce && (
+                <Suspense fallback={null}>
+                  <HeroScene />
+                </Suspense>
+              )}
+            </div>
             <div className="orb-wrap">
-              <div className="orbit o1" />
-              <div className="orbit o2" />
-              <div className="orbit o3" />
               <div className="halo" />
               <img
                 className="hero-photo"
@@ -729,6 +834,20 @@ export default function App() {
           </div>
         </section>
 
+        {/* showreel (rendered with HyperFrames, see video/showreel) */}
+        <section className="reel" id="reel" data-theme="dark">
+          <div className="reel-head">
+            <p className="eyebrow">Showreel</p>
+            <h2>
+              Ideas in <span className="serif">motion.</span>
+            </h2>
+          </div>
+          <div className="reel-frame" data-tilt="6">
+            <Showreel reduce={client.reduce} />
+            <span className="glare" aria-hidden="true" />
+          </div>
+        </section>
+
         {/* statement */}
         <section className="statement" id="about" data-theme="dark">
           <p className="statement-label eyebrow">( About — 5+ years )</p>
@@ -758,56 +877,15 @@ export default function App() {
               <article className={`project ${p.theme}`} key={p.name}>
                 <div className="project-visual" data-cursor="View">
                   <div className="project-bg-name">{p.name}</div>
-                  <div className="mock">
-                    {p.theme === 'vault' ? (
-                      <div className="mock-screen vault-ui">
-                        <div className="vu-side">
-                          <b>OneVault</b>
-                          <i>Passwords</i>
-                          <i>Notes</i>
-                          <i>Expenses</i>
-                          <i>Reminders</i>
-                        </div>
-                        <div className="vu-main">
-                          <div className="vu-card big">
-                            <small>Monthly spend</small>
-                            <strong>₹ 24,580</strong>
-                            <div className="bars">
-                              {[40, 65, 30, 80, 55, 90, 45].map((h, i) => (
-                                <span key={i} style={{ height: h + '%' }} />
-                              ))}
-                            </div>
-                          </div>
-                          <div className="vu-row">
-                            <div className="vu-card">🔒 18 logins</div>
-                            <div className="vu-card">📝 42 notes</div>
-                          </div>
-                        </div>
-                      </div>
+                  <div className="mock" data-tilt="9">
+                    {client.ready ? (
+                      <Suspense fallback={<div className="demo-player" />}>
+                        <ProjectDemo theme={p.theme} reduce={client.reduce} />
+                      </Suspense>
                     ) : (
-                      <div className="mock-screen choco-ui">
-                        <div className="cu-nav">
-                          <b>Chocoza</b>
-                          <span>Shop · Story · Gifts</span>
-                        </div>
-                        <div className="cu-hero">
-                          <div>
-                            <small>Handmade in small batches</small>
-                            <strong>
-                              Dark, rich,
-                              <br />
-                              <em>unforgettable.</em>
-                            </strong>
-                            <span className="cu-btn">Shop now</span>
-                          </div>
-                          <div className="cu-bar">
-                            {Array.from({ length: 8 }).map((_, i) => (
-                              <span key={i} />
-                            ))}
-                          </div>
-                        </div>
-                      </div>
+                      <div className="demo-player" />
                     )}
+                    <span className="glare" aria-hidden="true" />
                   </div>
                   {p.tags.map((t, i) => (
                     <span className={`chip chip-${i}`} key={t}>
@@ -886,13 +964,15 @@ export default function App() {
               Tools I love <span className="serif">to work with.</span>
             </h2>
           </div>
-          <div className="tiles">
-            {stack.map((t) => (
-              <div className="tile" key={t.name} data-cursor={t.name}>
-                <span>{t.icon}</span>
-                <small>{t.name}</small>
-              </div>
-            ))}
+          <div className="ring-stage">
+            <ul className="ring" style={{ '--n': stack.length }}>
+              {stack.map((t, i) => (
+                <li className="tile" key={t.name} data-cursor={t.name} style={{ '--i': i }}>
+                  <span aria-hidden="true">{t.icon}</span>
+                  <small>{t.name}</small>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 

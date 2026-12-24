@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <!-- Showreel for patelviren.com. Rendered to MP4 with HyperFrames: see ../README.md -->
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: 'Anta';
+        src: url('assets/fonts/anta-latin-400-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'DM Mono';
+        src: url('assets/fonts/dm-mono-latin-400-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Instrument Serif';
+        font-style: italic;
+        src: url('assets/fonts/instrument-serif-latin-400-italic.woff2') format('woff2');
+      }
+      :root {
+        --ground: #06080b;
+        --ink-2: #0d1117;
+        --cream: #f4f1eb;
+        --gold: #c9a77c;
+        --muted: #8b919a;
+        --display: 'Anta', sans-serif;
+        --mono: 'DM Mono', monospace;
+        --serif: 'Instrument Serif', serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        color: var(--cream);
+        font-family: var(--mono);
+        background: radial-gradient(90% 80% at 70% 40%, #141b26 0%, var(--ground) 65%);
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+
+      /* persistent frame */
+      .grid {
+        position: absolute;
+        inset: -10%;
+        background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+        background-size: 96px 96px;
+        transform: perspective(900px) rotateX(58deg) translateY(30%);
+        transform-origin: 50% 100%;
+      }
+      .hud {
+        position: absolute;
+        left: 96px;
+        right: 96px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 22px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .hud.top {
+        top: 72px;
+      }
+      .hud.bottom {
+        bottom: 72px;
+      }
+      .hud b {
+        font-family: var(--display);
+        font-weight: 400;
+        color: var(--cream);
+        letter-spacing: 0;
+        font-size: 30px;
+      }
+      .bar {
+        position: absolute;
+        left: 96px;
+        right: 96px;
+        bottom: 128px;
+        height: 2px;
+        background: rgba(255, 255, 255, 0.1);
+      }
+      .bar i {
+        position: absolute;
+        inset: 0;
+        background: var(--gold);
+        transform-origin: 0 50%;
+        transform: scaleX(0);
+      }
+
+      /* scene 1: kinetic type */
+      .words {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding-left: 200px;
+        perspective: 1400px;
+      }
+      .word {
+        font-family: var(--display);
+        font-size: 210px;
+        line-height: 0.95;
+        letter-spacing: -0.03em;
+        overflow: hidden;
+        padding-bottom: 0.06em;
+      }
+      .word span {
+        display: inline-block;
+        transform-origin: 50% 100%;
+      }
+      .word.serif {
+        font-family: var(--serif);
+        font-style: italic;
+        color: var(--gold);
+        letter-spacing: 0;
+      }
+
+      /* scene 2: projects as 3D cards */
+      .projects {
+        perspective: 1600px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 80px;
+      }
+      .card {
+        position: relative;
+        width: 700px;
+        height: 460px;
+        border-radius: 36px;
+        padding: 48px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        transform-style: preserve-3d;
+        box-shadow: 0 60px 120px rgba(0, 0, 0, 0.55);
+        overflow: hidden;
+      }
+      .card.vault {
+        background: linear-gradient(140deg, #1b2433, #0b0f16);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .card.choco {
+        background: linear-gradient(140deg, #6b3f26, #2a160d);
+        border: 1px solid rgba(255, 210, 170, 0.2);
+      }
+      .card small {
+        font-size: 20px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .card.choco small {
+        color: #e0b48f;
+      }
+      .card h3 {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 110px;
+        line-height: 1;
+        margin-top: 12px;
+      }
+      .card .ring {
+        position: absolute;
+        top: -120px;
+        right: -120px;
+        width: 380px;
+        height: 380px;
+        border-radius: 50%;
+        border: 2px solid rgba(201, 167, 124, 0.5);
+      }
+      .card .ring.r2 {
+        width: 260px;
+        height: 260px;
+        top: -60px;
+        right: -60px;
+        border-color: rgba(255, 255, 255, 0.18);
+      }
+
+      /* scene 3: stack ring */
+      .stack {
+        perspective: 1500px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .stack-title {
+        position: absolute;
+        top: 200px;
+        width: 100%;
+        text-align: center;
+        font-family: var(--display);
+        font-size: 96px;
+      }
+      .stack-title em {
+        font-family: var(--serif);
+        color: var(--gold);
+      }
+      .carousel {
+        position: relative;
+        width: 300px;
+        height: 180px;
+        margin-top: 90px;
+        transform-style: preserve-3d;
+      }
+      .tile {
+        position: absolute;
+        inset: 0;
+        border-radius: 28px;
+        background: rgba(244, 241, 235, 0.06);
+        border: 1px solid rgba(244, 241, 235, 0.18);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--display);
+        font-size: 46px;
+        backface-visibility: hidden;
+      }
+
+      /* scene 4: end card */
+      .end {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+      .name {
+        font-family: var(--display);
+        font-size: 230px;
+        line-height: 1;
+        letter-spacing: -0.03em;
+        overflow: hidden;
+      }
+      .name span {
+        display: inline-block;
+      }
+      .tagline {
+        margin-top: 36px;
+        font-size: 30px;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .tagline em {
+        font-family: var(--serif);
+        font-size: 44px;
+        letter-spacing: 0;
+        text-transform: none;
+        color: var(--gold);
+      }
+      .rule {
+        width: 520px;
+        height: 2px;
+        margin-top: 44px;
+        background: var(--gold);
+        transform: scaleX(0);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="12" data-width="1920" data-height="1080">
+      <div class="grid"></div>
+      <div class="hud top"><b>VP</b><span>Showreel · 2026</span></div>
+      <div class="hud bottom"><span>Navsari, India</span><span id="tc">patelviren.com</span></div>
+      <div class="bar"><i></i></div>
+
+      <section id="s1" class="clip words" data-start="0" data-duration="3.2" data-track-index="1">
+        <div class="word"><span>Design.</span></div>
+        <div class="word"><span>Develop.</span></div>
+        <div class="word serif"><span>Deliver.</span></div>
+      </section>
+
+      <section id="s2" class="clip projects" data-start="3.2" data-duration="3.3" data-track-index="1">
+        <div class="card vault">
+          <div class="ring"></div>
+          <div class="ring r2"></div>
+          <small>01 · Private productivity</small>
+          <h3>OneVault</h3>
+        </div>
+        <div class="card choco">
+          <div class="ring"></div>
+          <small>02 · E-commerce</small>
+          <h3>Chocoza</h3>
+        </div>
+      </section>
+
+      <section id="s3" class="clip stack" data-start="6.5" data-duration="2.9" data-track-index="1">
+        <h2 class="stack-title">Tools I <em>love.</em></h2>
+        <div class="carousel" data-layout-allow-overlap data-layout-allow-overflow>
+          <div class="tile" style="transform: rotateY(0deg) translateZ(520px)">React</div>
+          <div class="tile" style="transform: rotateY(45deg) translateZ(520px)">Next.js</div>
+          <div class="tile" style="transform: rotateY(90deg) translateZ(520px)">TypeScript</div>
+          <div class="tile" style="transform: rotateY(135deg) translateZ(520px)">Tailwind</div>
+          <div class="tile" style="transform: rotateY(180deg) translateZ(520px)">Supabase</div>
+          <div class="tile" style="transform: rotateY(225deg) translateZ(520px)">GitHub</div>
+          <div class="tile" style="transform: rotateY(270deg) translateZ(520px)">Vercel</div>
+          <div class="tile" style="transform: rotateY(315deg) translateZ(520px)">JavaScript</div>
+        </div>
+      </section>
+
+      <section id="s4" class="clip end" data-start="9.4" data-duration="2.6" data-track-index="1">
+        <div class="name" data-layout-allow-overflow><span>VIREN PATEL</span></div>
+        <p class="tagline">Frontend developer · <em>ideas into interfaces</em></p>
+        <div class="rule"></div>
+      </section>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true })
+
+      // persistent
+      tl.fromTo('.bar i', { scaleX: 0 }, { scaleX: 1, duration: 12, ease: 'none' }, 0)
+      tl.fromTo('.grid', { yPercent: 0 }, { yPercent: 8, duration: 12, ease: 'none' }, 0)
+      tl.fromTo('.hud', { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0)
+
+      // scene 1: words rise with a 3D tip
+      tl.fromTo(
+        '#s1 .word span',
+        { yPercent: 110, rotationX: -70 },
+        { yPercent: 0, rotationX: 0, duration: 0.9, stagger: 0.22, ease: 'expo.out' },
+        0.15,
+      )
+      tl.to('#s1 .word span', { xPercent: 6, duration: 1.6, ease: 'none' }, 1.2)
+      tl.to('#s1 .word span', { yPercent: -110, rotationX: 70, duration: 0.5, stagger: 0.08, ease: 'power3.in' }, 2.65)
+
+      // scene 2: project cards swing in in 3D, then turn away
+      tl.fromTo(
+        '#s2 .card',
+        { rotationY: (i) => (i ? -55 : 55), z: -600, x: (i) => (i ? 500 : -500), opacity: 0 },
+        { rotationY: (i) => (i ? -12 : 12), z: 0, x: 0, opacity: 1, duration: 1.1, stagger: 0.12, ease: 'expo.out' },
+        3.25,
+      )
+      tl.to('#s2 .card', { rotationY: (i) => (i ? -4 : 4), y: (i) => (i ? 18 : -18), duration: 1.6, ease: 'none' }, 4.35)
+      tl.to('#s2 .card', { rotationX: 70, y: -200, opacity: 0, duration: 0.5, stagger: 0.06, ease: 'power3.in' }, 5.95)
+
+      // scene 3: tools on a rotating 3D ring
+      tl.fromTo('#s3', { opacity: 0 }, { opacity: 1, duration: 0.4 }, 6.5)
+      tl.fromTo('#s3 .stack-title', { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'expo.out' }, 6.55)
+      tl.fromTo(
+        '#s3 .carousel',
+        { rotationY: -140, rotationX: -14, scale: 0.6 },
+        { rotationY: 120, rotationX: -14, scale: 1, duration: 2.9, ease: 'power2.out' },
+        6.5,
+      )
+      tl.to('#s3', { opacity: 0, duration: 0.35 }, 9.05)
+
+      // scene 4: end card
+      tl.fromTo('#s4 .name span', { yPercent: 105 }, { yPercent: 0, duration: 1, ease: 'expo.out' }, 9.45)
+      tl.fromTo('#s4 .tagline', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out' }, 9.85)
+      tl.fromTo('#s4 .rule', { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: 'expo.inOut' }, 10.0)
+      tl.to('#s4', { opacity: 0, duration: 0.45 }, 11.5)
+
+      window.__timelines = window.__timelines || {}
+      window.__timelines['main'] = tl
+      tl.seek(0)
+    </script>
+  </body>
+</html>
