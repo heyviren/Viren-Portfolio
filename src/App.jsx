@@ -15,7 +15,7 @@ ScrollTrigger.config({ ignoreMobileResize: true })
 const menuLinks = [
   { href: '#about', label: 'About' },
   { href: '#work', label: 'Work' },
-  { href: '#othermatter', label: 'Othermatter' },
+  { href: '#othermatter', label: 'Other Matter' },
   { href: '#services', label: 'Services' },
   { href: '#journey', label: 'Journey' },
   { href: '#contact', label: 'Contact' },
@@ -81,16 +81,26 @@ function EmailCopy({ className = '', tabIndex }) {
 }
 
 /* ---------- data ---------- */
-const OTHERMATTER = { name: 'Othermatter', url: 'https://www.instagram.com/_othermatter_/', handle: '@_othermatter_' }
+const OTHERMATTER = {
+  name: 'Other Matter',
+  site: 'https://theothermatter.com/',
+  instagram: 'https://www.instagram.com/_othermatter_/',
+  handle: '@_othermatter_',
+}
 
 const projects = [
   {
     no: '01',
     kind: 'Fashion e-commerce',
     name: 'Softbox',
-    text: 'An online store for Softbox, a clothing label, designed and built at Othermatter.',
-    stack: [],
-    tags: ['Fashion', 'Othermatter'],
+    text: 'A clothing store in real-time 3D. Five garments float under studio softboxes; visitors turn and recolour each piece, relight the set themselves and shop from a full bag and checkout.',
+    stack: ['Three.js', 'WebGL', 'JavaScript'],
+    tags: ['Real-time 3D', 'Other Matter'],
+    shots: [
+      ['/images/work/softbox-1.webp', 'Softbox home page: a red puffer jacket floating in 3D'],
+      ['/images/work/softbox-2.webp', 'A Softbox garment seen up close'],
+      ['/images/work/softbox-3.webp', 'The Softbox set, which visitors relight themselves'],
+    ],
     theme: 'softbox',
     url: 'https://softbox-clothing.vercel.app/',
     studio: true,
@@ -99,9 +109,14 @@ const projects = [
     no: '02',
     kind: 'Manufacturer & exporter',
     name: 'Rudra Diamond Tools',
-    text: 'The website of Rudra, a Navsari maker of diamond tools since 1995, showing 12 product lines to buyers worldwide.',
-    stack: [],
-    tags: ['Since 1995', 'Othermatter'],
+    text: 'A new website for Rudra Diamond Tools by Vishwa Engineering, makers of diamond sieves, loupes and grading tools since 1995, built to win buyers from search worldwide.',
+    stack: ['Next.js', 'TypeScript', 'SEO'],
+    tags: ['Since 1995', 'Other Matter'],
+    shots: [
+      ['/images/work/rudra-1.webp', 'Rudra Diamond Tools home page'],
+      ['/images/work/rudra-2.webp', 'Rudra tools grouped by job'],
+      ['/images/work/rudra-3.webp', 'Where Rudra tools ship'],
+    ],
     theme: 'rudra',
     url: 'https://rudradiamondtools.com/',
     studio: true,
@@ -926,9 +941,13 @@ export default function App() {
                 <div className="project-visual" data-cursor="View">
                   <div className="project-bg-name">{p.name}</div>
                   <div className="mock" data-tilt="9">
-                    {p.shot ? (
-                      // a real screenshot of the live site
-                      <img className="demo-player demo-shot" src={p.shot} alt={`The ${p.name} website`} width="1280" height="800" loading="lazy" decoding="async" />
+                    {p.shots ? (
+                      // real screenshots of the live site, crossfading
+                      <div className="demo-player shots" style={{ '--n': p.shots.length }}>
+                        {p.shots.map(([src, alt], i) => (
+                          <img key={src} src={src} alt={alt} width="1280" height="800" loading="lazy" decoding="async" style={{ '--i': i }} />
+                        ))}
+                      </div>
                     ) : client.ready ? (
                       <Suspense fallback={<div className="demo-player" />}>
                         <ProjectDemo theme={p.theme} reduce={client.reduce} />
@@ -959,7 +978,7 @@ export default function App() {
                   )}
                   {p.studio && (
                     <p className="project-studio">
-                      By <a href="#othermatter">Othermatter</a>
+                      By <a href="#othermatter">Other Matter</a>
                     </p>
                   )}
                   {p.url ? (
@@ -993,11 +1012,11 @@ export default function App() {
         <section className="om" id="othermatter" data-theme="dark">
           <div className="om-head">
             <p className="eyebrow reveal">My studio · Founder &amp; lead developer</p>
-            <h2 className="om-title" aria-label="Othermatter">
+            <h2 className="om-title" aria-label="Other Matter">
               <span className="om-word" aria-hidden="true">
-                {[...'othermatter'].map((c, i) => (
-                  <span className="om-char" key={i}>
-                    {c}
+                {[...'other matter.'].map((c, i) => (
+                  <span className={`om-char${c === '.' ? ' om-dot' : ''}`} key={i}>
+                    {c === ' ' ? '\u00a0' : c}
                   </span>
                 ))}
               </span>
@@ -1010,22 +1029,40 @@ export default function App() {
           </div>
           <div className="om-body">
             <p className="reveal">
-              Othermatter is the studio I founded and lead as its developer. We make websites with a point of view: bold design, real motion and
-              careful code, for brands that don’t want to look like everyone else.
+              Other Matter is the web studio I founded and lead as its developer. We make interactive 3D websites for businesses that don’t want an
+              ordinary one.
             </p>
-            <a href={OTHERMATTER.url} className="link reveal" target="_blank" rel="noopener noreferrer">
-              {OTHERMATTER.handle} on Instagram <Arrow />
-            </a>
+            <div className="om-links reveal">
+              <a href={OTHERMATTER.site} className="link" target="_blank" rel="noopener noreferrer">
+                theothermatter.com <Arrow />
+              </a>
+              <a href={OTHERMATTER.instagram} className="link" target="_blank" rel="noopener noreferrer">
+                {OTHERMATTER.handle} <Arrow />
+              </a>
+            </div>
           </div>
+          <a href={OTHERMATTER.site} className="om-site" target="_blank" rel="noopener noreferrer" data-tilt="5" data-cursor="Visit">
+            <span className="om-site-bar" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <span>theothermatter.com</span>
+            </span>
+            <img src="/images/work/othermatter-1.webp" alt="The Other Matter website: Websites you can push, pull and pick up" width="1280" height="800" loading="lazy" decoding="async" />
+            <span className="glare" aria-hidden="true" />
+          </a>
           <div className="om-grid">
             {projects
               .filter((p) => p.studio)
               .map((p) => (
                 <a key={p.name} href={p.url} className={`om-card ${p.theme}`} target="_blank" rel="noopener noreferrer" data-tilt="8" data-cursor="Visit">
-                  <span className="om-card-kind">{p.kind}</span>
-                  <span className="om-card-name">{p.name}</span>
-                  <span className="om-card-url">
-                    {p.url.replace(/^https?:\/\//, '').replace(/\/$/, '')} <Arrow />
+                  {p.shots && <img className="om-card-shot" src={p.shots[0][0]} alt="" width="1280" height="800" loading="lazy" decoding="async" />}
+                  <span className="om-card-text">
+                    <span className="om-card-kind">{p.kind}</span>
+                    <span className="om-card-name">{p.name}</span>
+                    <span className="om-card-url">
+                      {p.url.replace(/^https?:\/\//, '').replace(/\/$/, '')} <Arrow />
+                    </span>
                   </span>
                   <span className="glare" aria-hidden="true" />
                 </a>
