@@ -80,6 +80,60 @@ function EmailCopy({ className = '', tabIndex }) {
   )
 }
 
+/* ---------- contact form (Formspree) ---------- */
+const FORM_ENDPOINT = 'https://formspree.io/f/xaejaqgo'
+
+function ContactForm() {
+  const [status, setStatus] = useState('idle') // idle | sending | sent | error
+  const [error, setError] = useState('')
+  const onSubmit = async (e) => {
+    e.preventDefault()
+    const form = e.currentTarget
+    setStatus('sending')
+    setError('')
+    try {
+      const res = await fetch(FORM_ENDPOINT, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+      if (res.ok) {
+        form.reset()
+        setStatus('sent')
+        return
+      }
+      const data = await res.json().catch(() => ({}))
+      setError(data.errors?.map((x) => x.message).join(' ') || '')
+      setStatus('error')
+    } catch {
+      setStatus('error')
+    }
+  }
+  return (
+    <form id="contact-form" className={`contact-form ${status}`} action={FORM_ENDPOINT} method="POST" onSubmit={onSubmit}>
+      <input type="hidden" name="_subject" value="New message from patelviren.com" />
+      <input type="text" name="_gotcha" className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+      <label className="field">
+        <span>Your name</span>
+        <input name="name" required maxLength={100} autoComplete="name" placeholder="Jane Doe" />
+      </label>
+      <label className="field">
+        <span>Your email</span>
+        <input name="email" type="email" required maxLength={150} autoComplete="email" inputMode="email" placeholder="jane@company.com" />
+      </label>
+      <label className="field full">
+        <span>Tell me about your project</span>
+        <textarea name="message" required rows={4} maxLength={5000} placeholder="What are you building, and when do you need it?" />
+      </label>
+      <div className="form-foot full">
+        <button type="submit" className="btn magnetic" disabled={status === 'sending'} data-cursor="Send">
+          {status === 'sending' ? 'Sending…' : 'Send message'} <Arrow />
+        </button>
+        <p className="form-status" role="status" aria-live="polite">
+          {status === 'sent' && 'Thanks, your message is on its way. I’ll reply within a day or two.'}
+          {status === 'error' && (error || `Sorry, that didn’t send. Please try again, or email ${EMAIL}.`)}
+        </p>
+      </div>
+    </form>
+  )
+}
+
 /* ---------- data ---------- */
 const OTHERMATTER = {
   name: 'Other Matter',
@@ -1176,12 +1230,13 @@ export default function App() {
           </h2>
           <div className="contact-row">
             <p className="reveal">I’m open to discussing new projects, creative ideas and opportunities to build something meaningful.</p>
-            <a href={`mailto:${EMAIL}`} className="contact-circle magnetic" data-cursor="Email">
+            <a href="#contact-form" className="contact-circle magnetic" data-cursor="Write">
               <span>
                 Start a<br />conversation <Arrow />
               </span>
             </a>
           </div>
+          <ContactForm />
           <div className="contact-links reveal">
             <EmailCopy className="contact-email" />
             <a href="https://www.linkedin.com/in/virenpatel1906/" target="_blank" rel="me noopener noreferrer">
