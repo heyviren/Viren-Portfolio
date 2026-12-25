@@ -123,6 +123,22 @@ const projects = [
   },
   {
     no: '03',
+    kind: 'Concept · Luxury real estate',
+    name: 'Maison Lueur',
+    text: 'A scroll-driven film of a villa above the sea. The house wakes room by room as you scroll, through nine chapters, then a floor plan you can click and short films of its materials.',
+    stack: ['Three.js', 'Remotion', 'HyperFrames', 'Next.js'],
+    tags: ['Scroll film', 'Other Matter'],
+    shots: [
+      ['/images/work/lueur-1.webp', 'Maison Lueur opening screen: the villa on a hillside above the sea at blue hour'],
+      ['/images/work/lueur-2.webp', 'La Suite: the main bedroom lit by its bedside lamps'],
+      ['/images/work/lueur-3.webp', 'La Maison: the villa opened up, with every room labelled'],
+    ],
+    theme: 'lueur',
+    url: 'https://maison-lueur-ecru.vercel.app/',
+    studio: true,
+  },
+  {
+    no: '04',
     kind: 'Private productivity',
     name: 'OneVault',
     text: 'A personal digital vault for passwords, notes, expenses and reminders.',
@@ -131,7 +147,7 @@ const projects = [
     theme: 'vault',
   },
   {
-    no: '04',
+    no: '05',
     kind: 'E-commerce experience',
     name: 'Chocoza',
     text: 'A modern digital storefront built around a real chocolate brand.',
