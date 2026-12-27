@@ -193,6 +193,22 @@ const projects = [
   },
   {
     no: '04',
+    kind: 'Concept · Architecture',
+    name: 'Skyroot Tower',
+    text: 'An interactive 3D website for a concept 32-floor tower set in 2077. Visitors fly around the building as they scroll, switch between morning and night, open any floor as a cutaway plan and stand inside any room.',
+    stack: ['Three.js', 'WebGL', 'Vite'],
+    tags: ['Real-time 3D', 'Other Matter'],
+    shots: [
+      ['/images/work/skyroot-1.webp', 'Skyroot Tower home page: the tower lit at night'],
+      ['/images/work/skyroot-2.webp', 'Floor 17 of Skyroot Tower, its plan beside the tower in morning light'],
+      ['/images/work/skyroot-3.webp', 'Floor 28, a sky villa, opened as a 3D cutaway with its plan'],
+    ],
+    theme: 'skyroot',
+    url: 'https://mira-tower.vercel.app/',
+    studio: true,
+  },
+  {
+    no: '05',
     kind: 'Private productivity',
     name: 'OneVault',
     text: 'A personal digital vault for passwords, notes, expenses and reminders.',
@@ -201,7 +217,7 @@ const projects = [
     theme: 'vault',
   },
   {
-    no: '05',
+    no: '06',
     kind: 'E-commerce experience',
     name: 'Chocoza',
     text: 'A modern digital storefront built around a real chocolate brand.',

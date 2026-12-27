@@ -795,6 +795,12 @@ html.menu-open {
 .lueur .demo-player {
   background: #0b0d10;
 }
+.skyroot .project-visual {
+  background: radial-gradient(90% 80% at 40% 30%, #3a2a44, #150f1d 75%);
+}
+.skyroot .demo-player {
+  background: #150f1d;
+}
 .project-studio {
   margin: 16px 0 26px;
   font-size: 13px;
@@ -959,7 +965,7 @@ html.menu-open {
 }
 .om-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 24px;
   perspective: 1400px;
 }
@@ -978,7 +984,8 @@ html.menu-open {
 }
 .om-card.softbox,
 .om-card.rudra,
-.om-card.lueur {
+.om-card.lueur,
+.om-card.skyroot {
   padding: 0;
   min-height: 0;
   justify-content: flex-start;
@@ -1006,7 +1013,8 @@ html.menu-open {
 }
 .om-card.softbox .om-card-name,
 .om-card.rudra .om-card-name,
-.om-card.lueur .om-card-name {
+.om-card.lueur .om-card-name,
+.om-card.skyroot .om-card-name {
   font-size: clamp(28px, 2.6vw, 44px);
 }
 .om-dot {
