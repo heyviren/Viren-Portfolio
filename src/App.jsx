@@ -204,7 +204,7 @@ const projects = [
       ['/images/work/skyroot-3.webp', 'Floor 28, a sky villa, opened as a 3D cutaway with its plan'],
     ],
     theme: 'skyroot',
-    url: 'https://mira-tower.vercel.app/',
+    url: 'https://skyroot-tower.vercel.app/',
     studio: true,
   },
   {
