@@ -220,10 +220,11 @@ const projects = [
     no: '06',
     kind: 'E-commerce experience',
     name: 'Chocoza',
-    text: 'A modern digital storefront built around a real chocolate brand.',
-    stack: ['Next.js', 'Sanity', 'Vercel'],
+    text: 'The online store for Chocoza, a home bakery: NYC-style cookies and handmade chocolate that visitors spin in 3D, with every order sent straight to WhatsApp.',
+    stack: ['Next.js', 'Three.js', 'Tailwind'],
     tags: ['Handmade', 'Premium'],
     theme: 'choco',
+    url: 'https://chocoza-two.vercel.app/',
   },
 ]
 
