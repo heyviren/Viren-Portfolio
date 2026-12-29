@@ -1004,7 +1004,8 @@ html.menu-open {
 .om-card.rudra,
 .om-card.lueur,
 .om-card.skyroot,
-.om-card.lintel {
+.om-card.lintel,
+.om-card.choco {
   padding: 0;
   min-height: 0;
   justify-content: flex-start;
@@ -1034,7 +1035,8 @@ html.menu-open {
 .om-card.rudra .om-card-name,
 .om-card.lueur .om-card-name,
 .om-card.skyroot .om-card-name,
-.om-card.lintel .om-card-name {
+.om-card.lintel .om-card-name,
+.om-card.choco .om-card-name {
   font-size: clamp(28px, 2.6vw, 44px);
 }
 .om-dot {

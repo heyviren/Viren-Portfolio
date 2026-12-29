@@ -225,22 +225,28 @@ const projects = [
   },
   {
     no: '06',
+    kind: 'Home bakery store',
+    name: 'Chocoza',
+    text: 'The online store for Chocoza, a home bakery: NYC-style cookies and handmade chocolate that visitors spin in 3D, with every order sent straight to WhatsApp.',
+    stack: ['Next.js', 'Three.js', 'Tailwind'],
+    tags: ['Handmade', 'Other Matter'],
+    shots: [
+      ['/images/work/chocoza-1.webp', 'Chocoza home page: a chocolate chip cookie above the name CHOCOZA'],
+      ['/images/work/chocoza-2.webp', 'A cookie broken open with melted chocolate, in 3D'],
+      ['/images/work/chocoza-3.webp', 'The Choco Orange cookie tin, with prices and Add buttons'],
+    ],
+    theme: 'choco',
+    url: 'https://chocoza-two.vercel.app/',
+    studio: true,
+  },
+  {
+    no: '07',
     kind: 'Private productivity',
     name: 'OneVault',
     text: 'A personal digital vault for passwords, notes, expenses and reminders.',
     stack: ['React', 'Supabase', 'Tailwind'],
     tags: ['Secure', 'Private'],
     theme: 'vault',
-  },
-  {
-    no: '07',
-    kind: 'E-commerce experience',
-    name: 'Chocoza',
-    text: 'The online store for Chocoza, a home bakery: NYC-style cookies and handmade chocolate that visitors spin in 3D, with every order sent straight to WhatsApp.',
-    stack: ['Next.js', 'Three.js', 'Tailwind'],
-    tags: ['Handmade', 'Premium'],
-    theme: 'choco',
-    url: 'https://chocoza-two.vercel.app/',
   },
 ]
 
