@@ -801,6 +801,12 @@ html.menu-open {
 .skyroot .demo-player {
   background: #150f1d;
 }
+.lintel .project-visual {
+  background: radial-gradient(90% 80% at 40% 30%, #6b3524, #0f2226 75%);
+}
+.lintel .demo-player {
+  background: #0f2226;
+}
 .project-studio {
   margin: 16px 0 26px;
   font-size: 13px;
@@ -969,6 +975,18 @@ html.menu-open {
   gap: 24px;
   perspective: 1400px;
 }
+/* five projects: two large cards, then three smaller ones */
+@media (min-width: 900px) {
+  .om-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .om-grid .om-card {
+    grid-column: span 2;
+  }
+  .om-grid .om-card:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+}
 .om-card {
   position: relative;
   min-height: 46vh;
@@ -985,7 +1003,8 @@ html.menu-open {
 .om-card.softbox,
 .om-card.rudra,
 .om-card.lueur,
-.om-card.skyroot {
+.om-card.skyroot,
+.om-card.lintel {
   padding: 0;
   min-height: 0;
   justify-content: flex-start;
@@ -1014,7 +1033,8 @@ html.menu-open {
 .om-card.softbox .om-card-name,
 .om-card.rudra .om-card-name,
 .om-card.lueur .om-card-name,
-.om-card.skyroot .om-card-name {
+.om-card.skyroot .om-card-name,
+.om-card.lintel .om-card-name {
   font-size: clamp(28px, 2.6vw, 44px);
 }
 .om-dot {

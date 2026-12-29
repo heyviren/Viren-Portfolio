@@ -209,6 +209,22 @@ const projects = [
   },
   {
     no: '05',
+    kind: 'Concept · Architecture & interiors',
+    name: 'Lintel',
+    text: 'A website for a concept architecture and interiors studio. Scrolling flies visitors over the pool of a villa at dusk, through its front door and into five 360° photographed rooms. They can also try four finishes on the house, from dusk to night.',
+    stack: ['Three.js', 'Remotion', 'HyperFrames', 'Vite'],
+    tags: ['Scroll film', 'Other Matter'],
+    shots: [
+      ['/images/work/lintel-1.webp', 'Lintel home page: a cedar and glass villa at dusk with the studio name behind it'],
+      ['/images/work/lintel-2.webp', 'The open front door of the villa, with the photographed rooms behind it'],
+      ['/images/work/lintel-3.webp', 'The finish picker, showing the villa in lime render at night'],
+    ],
+    theme: 'lintel',
+    url: 'https://lintel-studio-ruddy.vercel.app/',
+    studio: true,
+  },
+  {
+    no: '06',
     kind: 'Private productivity',
     name: 'OneVault',
     text: 'A personal digital vault for passwords, notes, expenses and reminders.',
@@ -217,7 +233,7 @@ const projects = [
     theme: 'vault',
   },
   {
-    no: '06',
+    no: '07',
     kind: 'E-commerce experience',
     name: 'Chocoza',
     text: 'A modern digital storefront built around a real chocolate brand.',
